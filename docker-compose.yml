@@ -1,0 +1,43 @@
+# Production-parity stack: Postgres + Ticketopia app + background worker.
+# (Redis can be added for the BullMQ transport swap; the DB-backed queue needs none.)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ticketopia
+      POSTGRES_PASSWORD: ticketopia
+      POSTGRES_DB: ticketopia
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ticketopia"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://ticketopia:ticketopia@db:5432/ticketopia
+      SESSION_SECRET: ${SESSION_SECRET:-change-me-in-production}
+      PAYMENT_MODE: sandbox
+      NOTIFY_EMAIL_MODE: simulated
+      NOTIFY_SMS_MODE: simulated
+      NOTIFY_PUSH_MODE: simulated
+      FILE_STORAGE_DIR: /app/storage
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - storage:/app/storage
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
+  storage:

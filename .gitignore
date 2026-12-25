@@ -1,2 +1,13 @@
-skills/
 node_modules/
+.next/
+out/
+build/
+dist/
+*.log
+.env.local
+.env.production
+db/*.db
+db/*.db-journal
+storage/
+.DS_Store
+coverage/

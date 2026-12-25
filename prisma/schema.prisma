@@ -1,0 +1,814 @@
+// Ticketopia — Prisma schema
+// NOTE: This sandbox provides no PostgreSQL server, so the schema targets SQLite.
+// To move to PostgreSQL in production: change `provider` to "postgresql", keep the
+// same models, and add native column attributes (@db.Text / @db.Decimal(14,2)) if
+// desired. Status fields are strings constrained by constant maps in src/lib/enums.ts
+// (SQLite does not support Prisma enums; keeps the schema portable).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────── Identity & Access ───────────────────────────
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  emailVerifiedAt DateTime?
+  phone           String?   @unique
+  phoneVerifiedAt DateTime?
+  passwordHash    String
+  name            String
+  avatarFileId    String?
+  role            String    @default("USER") // USER | ADMIN | SUPER_ADMIN
+  status          String    @default("ACTIVE") // ACTIVE | SUSPENDED
+  locale          String    @default("en")
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  sessions          Session[]
+  otpCodes          OtpCode[]
+  sellerProfile     SellerProfile?
+  identityDocs      IdentityVerification[]
+  payoutAccounts    PayoutAccount[]
+  tickets           Ticket[]               @relation("TicketSeller")
+  listings          Listing[]
+  buyerTransactions Transaction[]          @relation("TxnBuyer")
+  sellerTransactions Transaction[]         @relation("TxnSeller")
+  payouts           SellerPayout[]
+  notifications     Notification[]
+  notificationPref  NotificationPreference?
+  devices           NotificationDevice[]
+  disputesRaised    Dispute[]              @relation("DisputeRaiser")
+  refundRequests    RefundRequest[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model OtpCode {
+  id         String    @id @default(cuid())
+  userId     String
+  channel    String // EMAIL | PHONE
+  purpose    String // VERIFY_EMAIL | VERIFY_PHONE | PASSWORD_RESET
+  codeHash   String
+  expiresAt  DateTime
+  consumedAt DateTime?
+  attempts   Int       @default(0)
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, channel, purpose])
+}
+
+model SellerProfile {
+  id          String    @id @default(cuid())
+  userId      String    @unique
+  status      String    @default("NONE") // NONE | SUBMITTED | UNDER_REVIEW | APPROVED | REJECTED
+  displayName String?
+  nidMasked   String?
+  notes       String?
+  reviewerId  String?
+  submittedAt DateTime?
+  reviewedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model IdentityVerification {
+  id             String    @id @default(cuid())
+  userId         String
+  docType        String // NID | BIRTH_CERTIFICATE | DRIVING_LICENCE | PASSPORT
+  docNumberMasked String
+  docFrontFileId String?
+  docBackFileId  String?
+  selfieFileId   String?
+  status         String    @default("PENDING") // PENDING | APPROVED | REJECTED
+  reviewerId     String?
+  reviewNotes    String?
+  submittedAt    DateTime  @default(now())
+  reviewedAt     DateTime?
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@index([userId])
+}
+
+model PayoutAccount {
+  id            String    @id @default(cuid())
+  userId        String
+  method        String // BKASH | BANK
+  accountMasked String
+  holderName    String
+  bankName      String?
+  branchCode    String?
+  status        String    @default("PENDING") // PENDING | VERIFIED | REJECTED
+  isDefault     Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ─────────────────────────── Providers & Authorization ───────────────────────────
+
+model Provider {
+  id                String    @id @default(cuid())
+  code              String    @unique
+  name              String
+  categoryKey       String // bus | train | ship | flight | movie | event | park
+  contactEmail      String?
+  adapterType       String    @default("SIMULATED") // SIMULATED | REAL
+  status            String    @default("ACTIVE") // ACTIVE | INACTIVE
+  capabilities      String    @default("[]") // JSON array of capability keys
+  healthStatus      String    @default("UNKNOWN") // UP | DOWN | DEGRADED | UNKNOWN
+  lastHealthCheckAt DateTime?
+  createdAt         DateTime  @default(now())
+
+  authorizations ProviderAuthorization[]
+  evidence       AuthorizationEvidence[]
+  policies       ProviderPolicy[]
+  tickets        Ticket[]
+  operations     ProviderOperation[]
+
+  @@index([categoryKey])
+}
+
+model AuthorizationEvidence {
+  id         String    @id @default(cuid())
+  providerId String
+  type       String // AGREEMENT | LETTER | PORTAL_RECORD | API_RESPONSE | MANUAL_NOTE
+  reference  String
+  summary    String
+  fileKey    String?
+  submittedBy String?
+  verifiedBy String?
+  verifiedAt DateTime?
+  createdAt  DateTime  @default(now())
+  provider   Provider  @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  authorizations ProviderAuthorization[]
+
+  @@index([providerId])
+}
+
+model ProviderAuthorization {
+  id                  String    @id @default(cuid())
+  providerId          String
+  scope               String    @default("RESELL_INTERMEDIARY")
+  permittedCategories String    @default("[]") // JSON array
+  permittedOperations String    @default("[]") // JSON array
+  territory           String    @default("BD")
+  agreementRef        String?
+  evidenceId          String?
+  conditions          String    @default("[]") // JSON array of {key,label,pass}
+  status              String    @default("PENDING_REVIEW") // AUTHORIZED | NOT_AUTHORIZED | CONDITIONAL | UNKNOWN | PENDING_REVIEW | EXPIRED | REVOKED
+  policyVersion       String    @default("v1")
+  provenance          String    @default("SIMULATED") // REAL_INTEGRATION | SIMULATED | MANUAL_REVIEW | USER_SUBMITTED
+  effectiveFrom       DateTime?
+  effectiveTo         DateTime?
+  verifiedAt          DateTime?
+  revokedAt           DateTime?
+  reviewNotes         String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  provider            Provider  @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  evidence            AuthorizationEvidence? @relation(fields: [evidenceId], references: [id])
+
+  @@index([providerId])
+  @@index([status])
+}
+
+model ProviderPolicy {
+  id             String    @id @default(cuid())
+  providerId     String
+  version        String    @default("v1")
+  rules          String    @default("{}") // JSON rules
+  effectiveFrom  DateTime  @default(now())
+  effectiveTo    DateTime?
+  status         String    @default("ACTIVE") // ACTIVE | SUPERSEDED
+  createdAt      DateTime  @default(now())
+  provider       Provider  @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, version])
+}
+
+model ProviderOperation {
+  id             String   @id @default(cuid())
+  providerId     String
+  type           String // GET_AUTH_STATUS | GET_TICKET_STATUS | VERIFY_TICKET | CHECK_ELIGIBILITY | CHECK_PRICE | REQUEST_TRANSFER | REQUEST_REISSUE | CONFIRM_FULFILLMENT | WEBHOOK_RECEIVE
+  ticketId       String?
+  transactionId  String?
+  status         String // SUCCESS | FAILED | TIMEOUT | ERROR
+  mode           String   @default("SIMULATED") // REAL | SIMULATED
+  request        String   @default("{}")
+  response       String   @default("{}")
+  latencyMs      Int      @default(0)
+  idempotencyKey String?
+  createdAt      DateTime @default(now())
+  provider       Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@index([providerId, type])
+  @@index([ticketId])
+  @@index([transactionId])
+}
+
+// ─────────────────────────── Tickets & Verification ───────────────────────────
+
+model Ticket {
+  id               String    @id @default(cuid())
+  reference        String    @unique
+  categoryKey      String
+  providerId       String
+  sellerId         String
+  ticketType       String // HARDCOPY | ONLINE_COPY
+  status           String    @default("SUBMITTED") // SUBMITTED | PENDING_VERIFICATION | REQUIRES_REVIEW | VERIFIED | REJECTED | RESALE_INELIGIBLE | VERIFICATION_UNAVAILABLE
+  fields           String    @default("{}") // JSON category-specific attributes
+  originalPrice    Decimal   @default(0)
+  currency         String    @default("BDT")
+  eventDate        DateTime?
+  scheduledEndTime DateTime?
+  secretRef        String    @default("") // masked internal reference, never public
+  notes            String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  provider      Provider              @relation(fields: [providerId], references: [id])
+  seller        User                  @relation("TicketSeller", fields: [sellerId], references: [id])
+  documents     TicketDocument[]
+  verifications TicketVerification[]
+  sellerAuthority SellerAuthority?
+  eligibility   ResaleEligibility?
+  fraudCheck    FraudAssessment?
+  listing       Listing?
+
+  @@index([sellerId])
+  @@index([categoryKey])
+  @@index([status])
+  @@index([providerId])
+}
+
+model TicketDocument {
+  id        String   @id @default(cuid())
+  ticketId  String
+  fileId    String
+  kind      String // FRONT | BACK | PDF | SCREENSHOT | QR | BARCODE | OTHER
+  label     String?
+  createdAt DateTime @default(now())
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId])
+}
+
+model TicketVerification {
+  id                  String    @id @default(cuid())
+  ticketId            String
+  decision            String // VERIFIED | REJECTED | REQUIRES_REVIEW | RESALE_INELIGIBLE | VERIFICATION_UNAVAILABLE
+  providerAuthStatus  String?
+  ticketEligibility   String?
+  sellerAuthorityStatus String?
+  reasons             String    @default("[]")
+  evidence            String    @default("{}")
+  policyVersion       String    @default("v1")
+  riskScore           Int       @default(0)
+  riskFlags           String    @default("[]")
+  duplicateOfTicketId String?
+  mode                String    @default("SIMULATED") // REAL | SIMULATED | MANUAL
+  reviewedBy          String?
+  reviewedAt          DateTime?
+  createdAt           DateTime  @default(now())
+  ticket              Ticket    @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId])
+}
+
+model SellerAuthority {
+  id                 String   @id @default(cuid())
+  ticketId           String   @unique
+  method             String // BOOKING_REFERENCE | MEMBER_ACCOUNT | PURCHASE_RECEIPT | TRANSFER_DEED
+  bookingRefMasked   String?
+  purchaserNameMasked String?
+  purchaseDate       DateTime?
+  evidenceFileId     String?
+  status             String   @default("PENDING") // PENDING | CONFIRMED | FAILED | MANUAL_REVIEW
+  notes              String?
+  createdAt          DateTime @default(now())
+  ticket             Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+}
+
+model ResaleEligibility {
+  id                   String   @id @default(cuid())
+  ticketId             String   @unique
+  providerAuthPassed   Boolean  @default(false)
+  ticketPassed         Boolean  @default(false)
+  sellerAuthorityPassed Boolean @default(false)
+  overall              String   @default("UNDETERMINED") // ELIGIBLE | INELIGIBLE | REQUIRES_REVIEW | UNDETERMINED
+  reasons              String   @default("[]")
+  policyVersion        String   @default("v1")
+  evaluatedBy          String   @default("SYSTEM") // SYSTEM | ADMIN
+  evaluatedAt          DateTime @default(now())
+  ticket               Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+}
+
+model FraudAssessment {
+  id            String   @id @default(cuid())
+  ticketId      String?  @unique
+  transactionId String?  @unique
+  userId        String?
+  score         Int      @default(0)
+  level         String   @default("LOW") // LOW | MEDIUM | HIGH | CRITICAL
+  flags         String   @default("[]")
+  createdAt     DateTime @default(now())
+  ticket        Ticket?  @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ─────────────────────────── Listings ───────────────────────────
+
+model Listing {
+  id                      String    @id @default(cuid())
+  code                    String    @unique
+  ticketId                String    @unique
+  sellerId                String
+  title                   String
+  description             String?
+  categoryKey             String
+  resalePrice             Decimal
+  officialPrice           Decimal   @default(0)
+  currency                String    @default("BDT")
+  officialPriceRef        String?
+  officialPriceVerifiedAt DateTime?
+  priceVerificationStatus String    @default("PENDING") // VERIFIED | UNVERIFIED | EXPIRED | PENDING
+  feePolicyVersion        String    @default("v1")
+  status                  String    @default("DRAFT") // DRAFT | PENDING_APPROVAL | APPROVED | ACTIVE | PAUSED | REJECTED | EXPIRED | SOLD | CANCELLED
+  moderationNotes         String?
+  approvedBy              String?
+  approvedAt              DateTime?
+  expiresAt               DateTime?
+  views                   Int       @default(0)
+  featured                Boolean   @default(false)
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  ticket      Ticket        @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  seller      User          @relation(fields: [sellerId], references: [id])
+  events      ListingEvent[]
+  transactions Transaction[]
+
+  @@index([status, categoryKey])
+  @@index([sellerId])
+}
+
+model ListingEvent {
+  id        String   @id @default(cuid())
+  listingId String
+  type      String
+  actorId   String?
+  data      String   @default("{}")
+  createdAt DateTime @default(now())
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId])
+}
+
+// ─────────────────────────── Transactions & Money ───────────────────────────
+
+model Transaction {
+  id              String    @id @default(cuid())
+  code            String    @unique
+  listingId       String
+  buyerId         String
+  sellerId        String
+  ticketType      String // HARDCOPY | ONLINE_COPY
+  status          String    @default("AWAITING_PAYMENT")
+  // AWAITING_PAYMENT | PAYMENT_CONFIRMED | FULFILLMENT_PENDING | FULFILLMENT_PROCESSING
+  // FULFILLED | AWAITING_COMPLETION | GRACE_PERIOD | PROVIDER_CONFIRMED | AUTO_COMPLETED
+  // UNDER_REVIEW | DISPUTED | COMPLETED | CANCELLED
+  ticketPrice     Decimal
+  platformFee     Decimal
+  buyerTotal      Decimal
+  courierFee      Decimal   @default(0)
+  currency        String    @default("BDT")
+  paymentMode     String // FEE_ONLY_ONLINE (hardcopy) | FULL_ONLINE (online copy)
+  scheduledEndTime DateTime?
+  graceEndsAt     DateTime?
+  completedAt     DateTime?
+  cancelledAt     DateTime?
+  cancelReason    String?
+  autoCompleteJobRun Boolean @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  listing        Listing            @relation(fields: [listingId], references: [id])
+  buyer          User               @relation("TxnBuyer", fields: [buyerId], references: [id])
+  seller         User               @relation("TxnSeller", fields: [sellerId], references: [id])
+  events         TransactionEvent[]
+  payments       Payment[]
+  fulfillment    FulfillmentRecord?
+  completion     CompletionRecord?
+  disputes       Dispute[]
+  refundRequests RefundRequest[]
+  payouts        SellerPayout[]
+  ledgerEntries  LedgerEntry[]
+
+  @@index([buyerId])
+  @@index([sellerId])
+  @@index([status])
+  @@index([graceEndsAt])
+}
+
+model TransactionEvent {
+  id            String   @id @default(cuid())
+  transactionId String
+  fromStatus    String?
+  toStatus      String
+  actor         String   @default("SYSTEM") // SYSTEM | BUYER | SELLER | ADMIN
+  reason        String?
+  data          String   @default("{}")
+  createdAt     DateTime @default(now())
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+
+  @@index([transactionId])
+}
+
+model Payment {
+  id             String    @id @default(cuid())
+  transactionId  String
+  kind           String // PLATFORM_FEE | FULL_PAYMENT | COURIER_COD_ACK
+  gateway        String    @default("MOCK") // MOCK | BKASH | SSLCOMMERZ
+  gatewayRef     String?
+  method         String?
+  amount         Decimal
+  currency       String    @default("BDT")
+  status         String    @default("INITIATED") // INITIATED | PENDING | PROCESSING | SUCCEEDED | FAILED | CANCELLED | REFUNDED
+  mode           String    @default("SANDBOX") // SANDBOX | LIVE | SIMULATED
+  idempotencyKey String    @unique
+  rawPayload     String    @default("{}")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  transaction    Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+
+  @@index([transactionId])
+  @@index([status])
+}
+
+model PaymentWebhook {
+  id             String    @id @default(cuid())
+  gateway        String
+  signatureValid Boolean
+  payload        String
+  status         String    @default("RECEIVED") // RECEIVED | PROCESSED | REJECTED | DUPLICATE
+  processedAt    DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([gateway, status])
+}
+
+model RefundRequest {
+  id              String    @id @default(cuid())
+  code            String    @unique
+  transactionId   String
+  requesterId     String
+  problemCategory String
+  incidentAt      DateTime?
+  description     String
+  videoFileId     String?
+  evidence        String    @default("{}")
+  status          String    @default("REQUESTED") // REQUESTED | UNDER_REVIEW | APPROVED | PROCESSING | PROCESSED | FAILED | REJECTED
+  reviewerId      String?
+  reviewNotes     String?
+  decidedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  transaction     Transaction @relation(fields: [transactionId], references: [id])
+  requester       User      @relation(fields: [requesterId], references: [id])
+  refundTxns      RefundTransaction[]
+
+  @@index([status])
+  @@index([transactionId])
+}
+
+model RefundTransaction {
+  id             String    @id @default(cuid())
+  refundRequestId String
+  paymentId      String?
+  gateway        String    @default("MOCK")
+  gatewayRef     String?
+  amount         Decimal
+  status         String    @default("PENDING") // PENDING | PROCESSING | SUCCEEDED | FAILED
+  idempotencyKey String    @unique
+  mode           String    @default("SANDBOX")
+  rawPayload     String    @default("{}")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  refundRequest  RefundRequest @relation(fields: [refundRequestId], references: [id])
+
+  @@index([refundRequestId])
+}
+
+model PayoutAccountSeedKey {
+  id String @id @default(cuid())
+  note String
+}
+
+model SellerPayout {
+  id             String    @id @default(cuid())
+  code           String    @unique
+  sellerId       String
+  transactionId  String
+  method         String // BKASH | BANK
+  payoutAccountId String?
+  amount         Decimal
+  status         String    @default("PENDING") // PENDING | ON_HOLD | ELIGIBLE | PROCESSING | PAID | FAILED | DISPUTED | CANCELLED
+  eligibleAt     DateTime?
+  processedAt    DateTime?
+  failureReason  String?
+  mode           String    @default("SIMULATED") // REAL | SIMULATED
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  seller         User      @relation(fields: [sellerId], references: [id])
+  transaction    Transaction @relation(fields: [transactionId], references: [id])
+
+  @@index([sellerId])
+  @@index([status])
+}
+
+model LedgerEntry {
+  id            String   @id @default(cuid())
+  transactionId String?
+  type          String // SELLER_TICKET_PRICE | PLATFORM_FEE | COURIER_FEE | GATEWAY_CHARGE | REFUND | SELLER_PAYOUT | PAYMENT_ACK
+  account       String // BUYER_PAYS | PLATFORM_REVENUE | SELLER_RECEIVABLE | SELLER_PAID_DIRECT | GATEWAY | REFUND_OUT
+  debit         Decimal  @default(0)
+  credit        Decimal  @default(0)
+  currency      String   @default("BDT")
+  note          String?
+  createdAt     DateTime @default(now())
+  transaction   Transaction? @relation(fields: [transactionId], references: [id])
+
+  @@index([transactionId])
+  @@index([type])
+}
+
+// ─────────────────────────── Fulfillment & Completion ───────────────────────────
+
+model FulfillmentRecord {
+  id                     String    @id @default(cuid())
+  transactionId          String    @unique
+  method                 String // FACE_TO_FACE | COURIER | DIGITAL_DOWNLOAD | EMAIL_DELIVERY
+  status                 String    @default("PENDING") // PENDING | ARRANGED | IN_TRANSIT | DELIVERED | CONFIRMED | FAILED
+  locationHint           String?
+  courierName            String?
+  trackingCode           String?
+  codAmount              Decimal   @default(0)
+  sellerAcknowledgedAt   DateTime?
+  buyerConfirmedAt       DateTime?
+  handoverEvidenceFileId String?
+  digitalFileId          String?
+  downloadCount          Int       @default(0)
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+  transaction            Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+}
+
+model CompletionRecord {
+  id              String    @id @default(cuid())
+  transactionId   String    @unique
+  scheduledEndTime DateTime
+  graceEndsAt     DateTime
+  completedAt     DateTime  @default(now())
+  completionType  String    @default("AUTO") // AUTO | MANUAL
+  disputeExists   Boolean   @default(false)
+  proofNote       String?
+  transaction     Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+}
+
+model Dispute {
+  id              String    @id @default(cuid())
+  code            String    @unique
+  transactionId   String
+  raisedBy        String
+  category        String
+  description     String
+  evidence        String    @default("{}")
+  status          String    @default("OPEN") // OPEN | UNDER_REVIEW | RESOLVED_BUYER | RESOLVED_SELLER | REJECTED | CANCELLED
+  resolutionNotes String?
+  resolvedBy      String?
+  resolvedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  transaction     Transaction @relation(fields: [transactionId], references: [id])
+  raiser          User      @relation("DisputeRaiser", fields: [raisedBy], references: [id])
+  messages        DisputeMessage[]
+
+  @@index([status])
+  @@index([transactionId])
+}
+
+model DisputeMessage {
+  id        String   @id @default(cuid())
+  disputeId String
+  senderId  String?
+  author    String // BUYER | SELLER | ADMIN | SYSTEM
+  message   String
+  createdAt DateTime @default(now())
+  dispute   Dispute  @relation(fields: [disputeId], references: [id], onDelete: Cascade)
+
+  @@index([disputeId])
+}
+
+// ─────────────────────────── Files & Storage ───────────────────────────
+
+model FileObject {
+  id          String   @id @default(cuid())
+  ownerUserId String?
+  storageKey  String   @unique
+  originalName String
+  mimeType    String
+  sizeBytes   Int
+  sha256      String?
+  visibility  String   @default("PRIVATE") // PRIVATE | PUBLIC
+  scanStatus  String   @default("CLEAN") // PENDING | CLEAN | FLAGGED
+  createdAt   DateTime @default(now())
+
+  @@index([ownerUserId])
+}
+
+// ─────────────────────────── Notifications ───────────────────────────
+
+model Notification {
+  id          String    @id @default(cuid())
+  userId      String
+  templateKey String?
+  category    String    @default("SYSTEM")
+  title       String
+  body        String
+  data        String    @default("{}")
+  readAt      DateTime?
+  createdAt   DateTime  @default(now())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@index([createdAt])
+}
+
+model NotificationTemplate {
+  key          String  @id
+  name         String
+  category     String
+  channels     String  @default("[\"IN_APP\",\"EMAIL\"]")
+  subject      String?
+  bodyTemplate String
+  active       Boolean @default(true)
+}
+
+model NotificationPreference {
+  id     String @id @default(cuid())
+  userId String @unique
+  prefs  String @default("{}") // JSON: { [category]: { IN_APP, EMAIL, SMS, PUSH } }
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model NotificationDevice {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  platform  String   @default("WEB_PUSH")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model NotificationDeliveryLog {
+  id             String    @id @default(cuid())
+  notificationId String?
+  channel        String // IN_APP | EMAIL | SMS | PUSH
+  target         String
+  status         String    @default("QUEUED") // QUEUED | SENT | FAILED | SIMULATED
+  provider       String?
+  error          String?
+  attempts       Int       @default(0)
+  createdAt      DateTime  @default(now())
+
+  @@index([channel, status])
+}
+
+// ─────────────────────────── Audit & Config ───────────────────────────
+
+model AuditEvent {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actorRole  String?
+  action     String
+  entityType String?
+  entityId   String?
+  ip         String?
+  userAgent  String?
+  meta       String   @default("{}")
+  createdAt  DateTime @default(now())
+
+  @@index([action])
+  @@index([createdAt])
+  @@index([entityType, entityId])
+}
+
+model Job {
+  id             String    @id @default(cuid())
+  type           String // AUTO_COMPLETE | EXPIRE_LISTINGS | PROCESS_NOTIFICATIONS | PROVIDER_HEALTH
+  idempotencyKey String    @unique
+  payload        String    @default("{}")
+  status         String    @default("QUEUED") // QUEUED | RUNNING | DONE | FAILED
+  runAt          DateTime  @default(now())
+  attempts       Int       @default(0)
+  maxAttempts    Int       @default(3)
+  lastError      String?
+  lockedAt       DateTime?
+  doneAt         DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([status, runAt])
+  @@index([type])
+}
+
+model Setting {
+  key         String   @id
+  value       String   @default("{}") // JSON
+  description String?
+  updatedBy   String?
+  updatedAt   DateTime @updatedAt
+}
+
+model Category {
+  key              String  @id
+  name             String
+  description      String?
+  icon             String  @default("ticket")
+  attributes       String  @default("{}") // JSON attribute definitions
+  ticketTypes      String  @default("[\"HARDCOPY\",\"ONLINE_COPY\"]")
+  scheduledEndRule String  @default("{}") // JSON: how scheduled end time is derived
+  active           Boolean @default(true)
+  sortOrder        Int     @default(0)
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  status    String   @default("NEW") // NEW | READ | ARCHIVED
+  createdAt DateTime @default(now())
+
+  @@index([status])
+}
+
+// ─────────────────────────── Research Lab ───────────────────────────
+
+model ResearchScenario {
+  id         String   @id @default(cuid())
+  code       String   @unique
+  name       String
+  description String
+  category   String   @default("authorization")
+  groundTruth String  @default("[]") // JSON: expected decision per case
+  testCases  String   @default("[]") // JSON: synthetic provider/ticket setups
+  createdAt  DateTime @default(now())
+  experiments ResearchExperiment[]
+}
+
+model ResearchExperiment {
+  id         String    @id @default(cuid())
+  code       String    @unique
+  name       String
+  scenarioId String
+  method     String // B1 | B2 | B3
+  status     String    @default("QUEUED") // QUEUED | RUNNING | COMPLETED | FAILED
+  params     String    @default("{}")
+  startedAt  DateTime?
+  finishedAt DateTime?
+  createdAt  DateTime  @default(now())
+  scenario   ResearchScenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+  results    ResearchResult[]
+}
+
+model ResearchResult {
+  id           String   @id @default(cuid())
+  experimentId String
+  metrics      String   @default("{}") // JSON metric summary
+  perCase      String   @default("[]") // JSON per-case decisions
+  createdAt    DateTime @default(now())
+  experiment   ResearchExperiment @relation(fields: [experimentId], references: [id], onDelete: Cascade)
+}
