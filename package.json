@@ -15,8 +15,8 @@
     "db:push": "prisma db push",
     "db:seed": "tsx --env-file-if-exists=.env prisma/seed.ts",
     "db:reset": "prisma migrate reset --force",
-    "worker": "NODE_OPTIONS=--conditions=react-server tsx --env-file-if-exists=.env scripts/worker.ts",
-    "worker:dev": "NODE_OPTIONS=--conditions=react-server tsx --env-file-if-exists=.env scripts/worker.ts"
+    "worker": "tsx --conditions=react-server --env-file-if-exists=.env scripts/worker.ts",
+    "worker:dev": "tsx --conditions=react-server --env-file-if-exists=.env scripts/worker.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.0.2",
