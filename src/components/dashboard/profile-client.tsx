@@ -6,6 +6,7 @@ import { useToast } from "@/components/ui/client";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import { Loader2, Mail, Smartphone, Send } from "lucide-react";
+import { PhoneInput } from "@/components/ui/phone-input";
 
 export function ProfileVerification({ phone, emailVerified, phoneVerified }: { email: string; phone: string | null; emailVerified: boolean; phoneVerified: boolean }) {
   const router = useRouter();
@@ -68,7 +69,7 @@ export function ProfileForm({ name, phone }: { name: string; phone: string }) {
         <Input name="name" defaultValue={name} required minLength={2} maxLength={100} />
       </Field>
       <Field label="Phone" hint="Changing your phone resets verification.">
-        <Input name="phone" type="tel" defaultValue={phone} placeholder="+8801XXXXXXXXX" />
+        <PhoneInput name="phone" defaultValue={phone} />
       </Field>
       <div>
         <Button type="submit" disabled={loading}>

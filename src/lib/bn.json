@@ -598,5 +598,9 @@
  "Cancel payment": "পেমেন্ট বাতিল",
  "The result is processed through the same payment pipeline as a real gateway: verification, state transition, ledger entries and notifications. Idempotency prevents double processing.": "ফলাফল আসল গেটওয়ের মতো একই প্রক্রিয়ায় যায়: যাচাই, অবস্থা পরিবর্তন, লেজার ও নোটিফিকেশন।",
  "Back to purchases": "কেনাকাটায় ফিরুন",
- "Purchase created — redirecting to secure checkout…": "কেনা তৈরি হয়েছে — নিরাপদ চেকআউটে নেওয়া হচ্ছে…"
+ "Purchase created — redirecting to secure checkout…": "কেনা তৈরি হয়েছে — নিরাপদ চেকআউটে নেওয়া হচ্ছে…",
+ "8–32 characters with uppercase, lowercase, number and special character.": "৮–৩২ অক্ষর; বড় হাতের, ছোট হাতের অক্ষর, সংখ্যা ও বিশেষ চিহ্ন থাকতে হবে।",
+ "Show password": "পাসওয়ার্ড দেখুন",
+ "Hide password": "পাসওয়ার্ড লুকান",
+ "11-digit number starting with 01": "01 দিয়ে শুরু ১১ সংখ্যার নম্বর"
 }

@@ -2,11 +2,12 @@ import { prisma } from "@/lib/db";
 import { handle, ok, BusinessError } from "@/server/api";
 import { requireUser } from "@/server/auth";
 import { z } from "zod";
+import { bdPhone } from "@/lib/validation";
 import { audit } from "@/server/audit";
 
 const updateSchema = z.object({
   name: z.string().min(2).max(100).optional(),
-  phone: z.string().regex(/^\+?\d{10,15}$/).nullable().optional(),
+  phone: bdPhone.nullable().optional(),
   avatarFileId: z.string().optional(),
   prefs: z.record(z.string(), z.record(z.string(), z.boolean())).optional(),
 });
@@ -47,6 +48,10 @@ export async function PATCH(req: Request) {
     }
     const data: Record<string, unknown> = {};
     if (input.name !== undefined) data.name = input.name;
+    if (input.phone) {
+      const owner = await prisma.user.findUnique({ where: { phone: input.phone } });
+      if (owner && owner.id !== user.id) throw new BusinessError("An account with this phone number already exists");
+    }
     if (input.phone !== undefined) {
       if (user.phone && input.phone && user.phone !== input.phone) {
         data.phone = input.phone;

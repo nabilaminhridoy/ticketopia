@@ -2,13 +2,14 @@ import { prisma } from "@/lib/db";
 import { handle, ok, rateLimit, clientIp, BusinessError } from "@/server/api";
 import { hashPassword, sha256 } from "@/server/auth";
 import { z } from "zod";
+import { strongPassword } from "@/lib/validation";
 import { audit } from "@/server/audit";
 import { notify } from "@/server/notifications";
 
 const schema = z.object({
   email: z.string().email(),
   code: z.string().regex(/^\d{6}$/),
-  password: z.string().min(8).regex(/[a-zA-Z]/).regex(/\d/),
+  password: strongPassword,
 });
 
 export async function POST(req: Request) {

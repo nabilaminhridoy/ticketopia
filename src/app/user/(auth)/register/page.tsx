@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
+import { PhoneInput } from "@/components/ui/phone-input";
+import { PASSWORD_HINT, PASSWORD_PATTERN } from "@/lib/validation";
 import { Alert } from "@/components/ui/primitives";
 import { UserRoundPlus, Loader2, ShieldCheck } from "lucide-react";
 
@@ -26,7 +28,7 @@ export default function RegisterPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: form.get("name"), email: form.get("email"), phone: form.get("phone") || undefined, password: form.get("password"),
+          name: form.get("name"), email: form.get("email"), phone: form.get("phone"), password: form.get("password"),
         }),
       });
       const json = await res.json();
@@ -103,13 +105,13 @@ export default function RegisterPage() {
           <Input name="name" required maxLength={100} placeholder="Your name" className="bg-surface" />
         </Field>
         <Field label="Email" required>
-          <Input name="email" type="email" required maxLength={160} placeholder="you@example.com" className="bg-surface" />
+          <Input name="email" type="email" required maxLength={160} placeholder="you@gmail.com" className="bg-surface" />
         </Field>
-        <Field label="Phone (optional)" hint="Bangladesh format, e.g. +8801XXXXXXXXX">
-          <Input name="phone" type="tel" maxLength={20} placeholder="+8801XXXXXXXXX" className="bg-surface" />
+        <Field label="Phone" required>
+          <PhoneInput name="phone" required />
         </Field>
-        <Field label="Password" required hint="Minimum 8 characters with a letter and a number.">
-          <Input name="password" type="password" required minLength={8} autoComplete="new-password" placeholder="••••••••" className="bg-surface" />
+        <Field label="Password" required hint={PASSWORD_HINT}>
+          <Input name="password" type="password" required minLength={8} maxLength={32} pattern={PASSWORD_PATTERN} title={PASSWORD_HINT} autoComplete="new-password" placeholder="••••••••" className="bg-surface" />
         </Field>
         <Button type="submit" size="lg" className="w-full" disabled={loading}>
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserRoundPlus className="h-4 w-4" />} Create account

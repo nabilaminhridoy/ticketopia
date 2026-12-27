@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
+import { PASSWORD_HINT, PASSWORD_PATTERN } from "@/lib/validation";
 import { Alert } from "@/components/ui/primitives";
 import { KeyRound, Loader2 } from "lucide-react";
 
@@ -76,8 +77,8 @@ function ResetPasswordForm() {
           <Field label="Reset code" required>
             <Input name="code" required inputMode="numeric" maxLength={6} placeholder="123456" className="bg-surface text-center tracking-[0.3em]" />
           </Field>
-          <Field label="New password" required hint="Minimum 8 characters with a letter and a number.">
-            <Input name="password" type="password" required minLength={8} autoComplete="new-password" placeholder="••••••••" className="bg-surface" />
+          <Field label="New password" required hint={PASSWORD_HINT}>
+            <Input name="password" type="password" maxLength={32} pattern={PASSWORD_PATTERN} title={PASSWORD_HINT} required minLength={8} autoComplete="new-password" placeholder="••••••••" className="bg-surface" />
           </Field>
           <Button type="submit" size="lg" className="w-full" disabled={loading}>
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />} Set new password
