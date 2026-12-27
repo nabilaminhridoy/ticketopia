@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-url";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/input";
@@ -15,7 +16,7 @@ export function ContactForm() {
     const form = new FormData(e.currentTarget);
     setLoading(true);
     try {
-      const res = await fetch("/api/contact", {
+      const res = await apiFetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -45,7 +46,7 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4 rounded-xl2 border border-slate-200 bg-white p-6 shadow-card">
+    <form onSubmit={onSubmit} className="space-y-4 rounded-xl2 border border-slate-200 bg-surface p-6 shadow-card">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Your name" required>
           <Input name="name" required maxLength={100} placeholder="Full name" />

@@ -18,7 +18,7 @@ export async function GET(req: Request) {
     const url = new URL(req.url);
     const q = url.searchParams.get("q") ?? "";
     const users = await prisma.user.findMany({
-      where: q ? { OR: [{ email: { contains: q } }, { name: { contains: q } }, { phone: { contains: q } }] } : {},
+      where: q ? { OR: [{ email: { contains: q, mode: "insensitive" } }, { name: { contains: q, mode: "insensitive" } }, { phone: { contains: q, mode: "insensitive" } }] } : {},
       orderBy: { createdAt: "desc" },
       take: 100,
       select: {
@@ -41,6 +41,9 @@ export async function PATCH(req: Request) {
     if (!target) throw new BusinessError("User not found", { status: 404 });
     if (input.role && admin.role !== "SUPER_ADMIN") {
       throw new BusinessError("Only super admins can change roles", { status: 403 });
+    }
+    if (target.role !== "USER" && admin.role !== "SUPER_ADMIN") {
+      throw new BusinessError("Only super admins can change administrator accounts", { status: 403 });
     }
     if (target.id === admin.id && (input.status === "SUSPENDED" || input.role)) {
       throw new BusinessError("You cannot modify your own account", { status: 400 });

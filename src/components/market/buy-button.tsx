@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-url";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/client";
@@ -15,7 +16,7 @@ export function BuyButton({ listingId, disabled, disabledReason }: { listingId: 
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/transactions", {
+      const res = await apiFetch("/api/transactions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ listingId }),
@@ -36,7 +37,7 @@ export function BuyButton({ listingId, disabled, disabledReason }: { listingId: 
 
   return (
     <div>
-      <Button className="w-full rounded-xl py-3" size="lg" onClick={buy} disabled={disabled || loading}>
+      <Button variant="success" className="w-full rounded-xl py-3" size="lg" onClick={buy} disabled={disabled || loading}>
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingBag className="h-4 w-4" />}
         {loading ? "Creating order…" : "Buy now"}
       </Button>

@@ -3,8 +3,8 @@ import { StatusBadge } from "@/components/ui/primitives";
 
 export function TransactionTimeline({ events }: { events: { id: string; fromStatus: string | null; toStatus: string; actor: string; reason: string | null; createdAt: Date }[] }) {
   return (
-    <section className="rounded-xl2 border border-slate-200 bg-white shadow-card">
-      <h2 className="border-b border-slate-100 px-5 py-3.5 text-sm font-semibold text-navy-900">State timeline</h2>
+    <section className="rounded-xl2 border border-slate-200 bg-surface shadow-card">
+      <h2 className="border-b border-slate-100 px-5 py-3.5 text-sm font-semibold text-ink">State timeline</h2>
       <ol className="px-5 py-4">
         {events.map((e, i) => (
           <li key={e.id} className="relative flex gap-3 pb-4 last:pb-0">

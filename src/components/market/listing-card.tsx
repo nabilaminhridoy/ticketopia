@@ -29,33 +29,33 @@ export function ListingCard({ listing, feePolicyHint = "Platform fee shown at ch
   const Icon = CATEGORY_ICONS[listing.categoryKey] ?? Ticket;
   return (
     <Link
-      href={`/tickets/${listing.id}`}
-      className="group flex flex-col overflow-hidden rounded-xl2 border border-slate-200 bg-white shadow-card transition-all hover:-translate-y-0.5 hover:shadow-lift"
+      href={`/browse-tickets/${listing.id}`}
+      className="group flex flex-col overflow-hidden rounded-xl2 border border-slate-200 bg-surface shadow-card transition-all hover:-translate-y-0.5 hover:shadow-lift"
     >
-      <div className="relative flex h-32 items-center justify-center bg-gradient-to-br from-navy-900 via-navy-800 to-brand-700">
-        <Icon className="h-10 w-10 text-white/85 transition-transform group-hover:scale-110" />
+      <div className="relative flex h-32 items-center justify-center bg-brand-50">
+        <Icon className="h-10 w-10 text-brand-600 transition-transform group-hover:scale-110" />
         <div className="absolute left-3 top-3 flex gap-1.5">
-          <Badge tone="cyan" className="bg-white/90">{listing.categoryKey}</Badge>
-          {listing.featured && <Badge tone="amber" className="bg-white/90">Featured</Badge>}
+          <Badge tone="cyan" className="bg-surface/90">{listing.categoryKey}</Badge>
+          {listing.featured && <Badge tone="amber" className="bg-surface/90">Featured</Badge>}
         </div>
         <div className="absolute right-3 top-3">
-          <Badge tone={listing.ticketType === "HARDCOPY" ? "gray" : "green"} className="bg-white/90">
+          <Badge tone={listing.ticketType === "HARDCOPY" ? "gray" : "green"} className="bg-surface/90">
             {listing.ticketType === "HARDCOPY" ? "Hardcopy" : "E-ticket"}
           </Badge>
         </div>
       </div>
       <div className="flex flex-1 flex-col px-4 py-3.5">
-        <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-navy-900 group-hover:text-brand-700">{listing.title}</h3>
+        <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-ink group-hover:text-brand-700">{listing.title}</h3>
         <p className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500">
           <Clock3 className="h-3.5 w-3.5" />
           {listing.eventDate ? formatDate(listing.eventDate) : "Date on ticket"}
         </p>
         <div className="mt-auto flex items-end justify-between pt-3">
           <div>
-            <p className="text-lg font-bold text-navy-900">{bdt(listing.resalePrice)}</p>
+            <p className="text-lg font-bold text-ink">{bdt(listing.resalePrice)}</p>
             <p className="text-[11px] text-slate-400">{feePolicyHint}</p>
           </div>
-          <span className="rounded-lg bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700 transition-colors group-hover:bg-brand-600 group-hover:text-white">
+          <span className="rounded-lg bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700 transition-colors group-hover:bg-brand-600 group-hover:text-ink">
             View
           </span>
         </div>

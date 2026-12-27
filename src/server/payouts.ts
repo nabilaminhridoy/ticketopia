@@ -23,6 +23,8 @@ export async function ensurePayoutRow(transactionId: string, sellerId: string, a
 export async function createPayoutRowsForTransaction(transactionId: string) {
   const txn = await prisma.transaction.findUnique({ where: { id: transactionId }, include: { seller: { include: { sellerProfile: true, payoutAccounts: true } } } });
   if (!txn) return null;
+  // Hardcopy buyers pay the seller directly, so the platform holds nothing to pay out
+  if (txn.ticketType !== "ONLINE_COPY") return null;
   const defaultAccount = txn.seller.payoutAccounts.find((a) => a.isDefault && a.status === "VERIFIED") ?? txn.seller.payoutAccounts.find((a) => a.status === "VERIFIED");
   const method = defaultAccount?.method ?? "BKASH";
   return ensurePayoutRow(transactionId, txn.sellerId, txn.ticketPrice, method, defaultAccount?.id);
@@ -31,6 +33,11 @@ export async function createPayoutRowsForTransaction(transactionId: string) {
 export async function processPayout(input: { payoutId: string; adminId: string; action: "APPROVE" | "PROCESS" | "MARK_PAID" | "FAIL" | "HOLD"; notes?: string }) {
   const payout = await prisma.sellerPayout.findUnique({ where: { id: input.payoutId }, include: { transaction: true, seller: true } });
   if (!payout) throw new BusinessError("Payout not found", { status: 404 });
+
+  if (["APPROVE", "PROCESS", "MARK_PAID"].includes(input.action)) {
+    const refund = await prisma.refundRequest.findFirst({ where: { transactionId: payout.transactionId, status: { notIn: ["REJECTED", "FAILED"] } } });
+    if (refund) throw new BusinessError("Payout blocked: the order has a refund", { code: "REFUND_ACTIVE" });
+  }
 
   switch (input.action) {
     case "APPROVE": {

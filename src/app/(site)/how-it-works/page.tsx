@@ -53,7 +53,7 @@ export default function HowItWorksPage() {
           after completion, subject to dispute rules. Disputes can be raised by either party and suspend payout eligibility
           while our team reviews the evidence.
         </P>
-        <CTALink href="/tickets" label="Browse live tickets" />
+        <CTALink href="/browse-tickets" label="Browse live tickets" />
       </Section>
     </PageShell>
   );

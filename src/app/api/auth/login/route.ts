@@ -1,9 +1,8 @@
 import { prisma } from "@/lib/db";
-import { handle, ok, rateLimit, clientIp } from "@/server/api";
-import { createSession, verifyPassword } from "@/server/auth";
+import { handle, ok, rateLimit, clientIp, BusinessError } from "@/server/api";
+import { requestContext, verifyPassword } from "@/server/auth";
 import { z } from "zod";
-import { notifyTemplate } from "@/server/notifications";
-import { audit } from "@/server/audit";
+import { sendOtp } from "@/server/otp";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -16,21 +15,21 @@ export async function POST(req: Request) {
     rateLimit(`login:${ip}`, 10, 300000); // brute-force guard
 
     const input = loginSchema.parse(await req.json());
+    rateLimit(`login-account:${input.email.toLowerCase()}`, 10, 900000); // per account, whatever the IP
     const user = await prisma.user.findUnique({ where: { email: input.email.toLowerCase() } });
 
     // Uniform failure — do not leak whether the email exists.
     const valid = user ? await verifyPassword(input.password, user.passwordHash) : false;
-    if (!user || !valid) throw Object.assign(new Error("Invalid email or password"), { status: 401 });
+    if (!user || !valid) throw new BusinessError("Invalid email or password", { status: 401 });
 
-    if (user.status !== "ACTIVE") throw Object.assign(new Error("Account suspended. Contact support."), { status: 403 });
+    if (user.status !== "ACTIVE") throw new BusinessError("Account suspended. Contact support.", { status: 403 });
 
-    await createSession(user.id, ip, req.headers.get("user-agent") ?? undefined);
-    await audit({ actorId: user.id, actorRole: user.role, action: "USER_LOGIN", entityType: "User", entityId: user.id, ip });
+    const isAdmin = user.role === "ADMIN" || user.role === "SUPER_ADMIN";
+    if ((await requestContext()) === "admin" && !isAdmin) throw new BusinessError("Invalid email or password", { status: 401 });
 
-    return ok({
-      user: { id: user.id, name: user.name, email: user.email, role: user.role, emailVerified: !!user.emailVerifiedAt },
-      redirect: user.role === "ADMIN" || user.role === "SUPER_ADMIN" ? "/admin" : "/dashboard",
-    });
+    // No session yet: every login needs a one-time code
+    await sendOtp(user, "LOGIN", "EMAIL");
+    return ok({ otpRequired: true });
   });
 }
 

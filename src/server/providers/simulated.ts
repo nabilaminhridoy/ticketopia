@@ -1,3 +1,4 @@
+import { sessionSecret } from "@/server/secret";
 import "server-only";
 import type {
   ProviderAdapter, ProviderHealth, AuthStatusResult, TicketStatusResult,
@@ -177,7 +178,7 @@ export class SimulatedProvider implements ProviderAdapter {
   }
 
   verifyWebhookSignature(rawBody: string, signature: string): boolean {
-    const expected = hmacSign(rawBody, `${process.env.SESSION_SECRET}:${this.code}`).slice(0, 32);
+    const expected = hmacSign(rawBody, `${sessionSecret()}:${this.code}`).slice(0, 32);
     return expected === signature;
   }
 }

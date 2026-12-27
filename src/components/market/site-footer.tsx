@@ -5,48 +5,52 @@ const COLS: { title: string; links: { href: string; label: string }[] }[] = [
   {
     title: "Marketplace",
     links: [
-      { href: "/tickets", label: "Browse tickets" },
+      { href: "/browse-tickets", label: "Browse tickets" },
       { href: "/categories/bus", label: "Bus tickets" },
       { href: "/categories/train", label: "Train tickets" },
       { href: "/categories/movie", label: "Movie tickets" },
       { href: "/categories/flight", label: "Flight tickets" },
-      { href: "/sell", label: "Sell a ticket" },
+      { href: "/sell-tickets", label: "Sell a ticket" },
     ],
   },
   {
     title: "Trust & Policy",
     links: [
-      { href: "/verification", label: "Verification engine" },
-      { href: "/safety", label: "Safety & trust" },
+      { href: "/verification-process", label: "Verification engine" },
+      { href: "/safety-and-trust", label: "Safety & trust" },
+      { href: "/safety-guideline", label: "Safety guidelines" },
+      { href: "/verify-tickets", label: "Verify tickets" },
+      { href: "/cookies-policy", label: "Cookies policy" },
       { href: "/refund-policy", label: "Refund policy" },
-      { href: "/pricing", label: "Fees & pricing" },
-      { href: "/terms", label: "Terms of service" },
-      { href: "/privacy", label: "Privacy policy" },
+      { href: "/payment-policy", label: "Fees & pricing" },
+      { href: "/terms-of-service", label: "Terms of service" },
+      { href: "/privacy-policy", label: "Privacy policy" },
     ],
   },
   {
     title: "Company",
     links: [
-      { href: "/about", label: "About Ticketopia" },
+      { href: "/about-us", label: "About Ticketopia" },
       { href: "/how-it-works", label: "How it works" },
-      { href: "/faq", label: "FAQ" },
-      { href: "/contact", label: "Contact" },
+      { href: "/faqs", label: "FAQ" },
+      { href: "/contact-us", label: "Contact" },
+      { href: "/support", label: "Support" },
     ],
   },
 ];
 
 export function SiteFooter() {
   return (
-    <footer className="bg-navy-950 text-slate-400">
+    <footer className="bg-surface text-slate-400">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-2.5">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600">
-                <Ticket className="h-5 w-5 text-white" />
+                <Ticket className="h-5 w-5 text-ink" />
               </span>
-              <span className="text-lg font-bold tracking-tight text-white">
-                Ticket<span className="text-cyanx-500">opia</span>
+              <span className="text-lg font-bold tracking-tight text-ink">
+                Ticket<span className="text-accent-500">opia</span>
               </span>
             </div>
             <p className="mt-4 max-w-sm text-sm leading-relaxed">
@@ -55,7 +59,7 @@ export function SiteFooter() {
               for resale under the provider&apos;s policy.
             </p>
             <div className="mt-4 flex items-center gap-2 text-xs">
-              <ShieldCheck className="h-4 w-4 text-cyanx-500" />
+              <ShieldCheck className="h-4 w-4 text-accent-500" />
               <span>Authorization-first marketplace. No authorization → no resale.</span>
             </div>
             <div className="mt-3 space-y-1.5 text-xs">
@@ -65,11 +69,11 @@ export function SiteFooter() {
           </div>
           {COLS.map((col) => (
             <div key={col.title}>
-              <h3 className="text-sm font-semibold uppercase tracking-wide text-white">{col.title}</h3>
+              <h3 className="text-sm font-semibold uppercase tracking-wide text-ink">{col.title}</h3>
               <ul className="mt-4 space-y-2.5">
                 {col.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="text-sm transition-colors hover:text-cyanx-500">
+                    <Link href={l.href} className="text-sm transition-colors hover:text-accent-500">
                       {l.label}
                     </Link>
                   </li>
@@ -78,7 +82,7 @@ export function SiteFooter() {
             </div>
           ))}
         </div>
-        <hr className="my-10 border-white/10" />
+        <hr className="my-10 border-slate-200" />
         <div className="flex flex-col items-start justify-between gap-4 text-xs sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} Ticketopia. Your Ticket, A New Journey.</p>
           <p className="max-w-xl leading-relaxed text-slate-500">

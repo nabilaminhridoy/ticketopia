@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-url";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/client";
@@ -23,7 +24,7 @@ export function NotificationPreferences({ initialPrefs }: { initialPrefs: Record
     }
     merged[category][channel] = next;
     setPrefs((p) => ({ ...p, [category]: { ...p[category], [channel]: next } }));
-    const res = await fetch("/api/profile", {
+    const res = await apiFetch("/api/profile", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ prefs: merged }),
@@ -86,7 +87,7 @@ export function NotificationControls() {
     <Button
       variant="outline"
       onClick={async () => {
-        await fetch("/api/notifications", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ all: true }) });
+        await apiFetch("/api/notifications", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ all: true }) });
         push("success", "All notifications marked read");
         router.refresh();
       }}

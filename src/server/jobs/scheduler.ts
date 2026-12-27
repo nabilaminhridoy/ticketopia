@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/db";
-import { completeTransaction } from "@/server/transactions";
+import { completeTransaction, expireStalePayments } from "@/server/transactions";
 import { createPayoutRowsForTransaction } from "@/server/payouts";
 import { getAdapter } from "@/server/providers/registry";
 
@@ -111,14 +111,7 @@ async function executeJob(type: string, payload: Record<string, unknown>, idempo
     }
     case "STALE_PAYMENT_CANCEL": {
       // Cancel transactions stuck in AWAITING_PAYMENT for > 2h
-      const stale = await prisma.transaction.findMany({
-        where: { status: "AWAITING_PAYMENT", createdAt: { lt: new Date(Date.now() - 2 * 3600000) } },
-        take: 50,
-      });
-      for (const t of stale) {
-        await prisma.transaction.update({ where: { id: t.id }, data: { status: "CANCELLED", cancelledAt: new Date(), cancelReason: "payment_timeout" } });
-        await prisma.transactionEvent.create({ data: { transactionId: t.id, fromStatus: "AWAITING_PAYMENT", toStatus: "CANCELLED", actor: "SYSTEM", reason: "payment_timeout" } });
-      }
+      await expireStalePayments(new Date(Date.now() - 2 * 3600000));
       break;
     }
     default:

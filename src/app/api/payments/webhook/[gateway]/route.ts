@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import { prisma } from "@/lib/db";
 import { fail, handle, ok } from "@/server/api";
 import { gatewayFor, webhookSignatureFor } from "@/server/payments/gateways";
@@ -24,8 +25,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ gateway
   const gw = gateway.toUpperCase() as GatewayNameT;
   if (!["MOCK", "BKASH", "SSLCOMMERZ"].includes(gw)) return fail("Unknown gateway", 404);
 
-  const expected = webhookSignatureFor(rawBody, gw);
-  const signatureValid = signature === expected;
+  if (gw === "MOCK" && process.env.PAYMENT_MODE === "live") return fail("Mock gateway is disabled in live mode", 403);
+
+  const expected = Buffer.from(webhookSignatureFor(rawBody, gw));
+  const received = Buffer.from(signature);
+  const signatureValid = received.length === expected.length && timingSafeEqual(received, expected);
   let parsed: unknown = null;
   try {
     parsed = JSON.parse(rawBody);
@@ -55,6 +59,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ gateway
 
   const payment = await prisma.payment.findUnique({ where: { id: input.data.paymentId } });
   if (!payment) return fail("Unknown payment", 404);
+  if (payment.gateway !== gw) return fail("Gateway does not match this payment", 409);
 
   const outcome = input.data.outcome;
   await markPaymentOutcome({

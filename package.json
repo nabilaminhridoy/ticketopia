@@ -7,49 +7,49 @@
     "dev": "next dev -p 3000 -H 0.0.0.0",
     "build": "prisma generate && next build",
     "start": "next start -p 3000 -H 0.0.0.0",
-    "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:push": "prisma db push",
-    "db:seed": "tsx prisma/seed.ts",
+    "db:seed": "tsx --env-file-if-exists=.env prisma/seed.ts",
     "db:reset": "prisma migrate reset --force",
-    "worker": "tsx scripts/worker.ts",
-    "worker:dev": "NODE_OPTIONS=--conditions react-server tsx scripts/worker.ts"
-  },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
+    "worker": "NODE_OPTIONS=--conditions=react-server tsx --env-file-if-exists=.env scripts/worker.ts",
+    "worker:dev": "NODE_OPTIONS=--conditions=react-server tsx --env-file-if-exists=.env scripts/worker.ts"
   },
   "dependencies": {
-    "@hookform/resolvers": "3.10.0",
     "@node-rs/argon2": "^2.0.2",
-    "@prisma/client": "6.7.0",
-    "@tanstack/react-query": "^5.66.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "lucide-react": "^0.475.0",
-    "next": "15.5.6",
-    "react": "19.0.0",
-    "react-dom": "19.0.0",
-    "react-hook-form": "^7.54.2",
+    "lucide-react": "1.91.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.0.1",
-    "zod": "3.25.76"
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3.3.7",
-    "@tailwindcss/postcss": "^4.0.6",
-    "@types/node": "^22.13.0",
-    "@types/react": "^19.0.8",
-    "@types/react-dom": "^19.0.3",
-    "eslint": "^9.20.0",
-    "eslint-config-next": "15.5.6",
-    "prisma": "6.7.0",
-    "tailwindcss": "^4.0.6",
-    "tsx": "^4.19.2",
-    "typescript": "^5.7.3",
-    "vitest": "^3.0.5"
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "24.19.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "prisma": "7.10.1",
+    "tailwindcss": "4.3.5",
+    "tsx": "^4",
+    "typescript": "6.0.3",
+    "vitest": "5.1.1"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "overrides": {
+    "postcss": "8.5.35",
+    "sharp": "0.35.6",
+    "effect": "3.22.6",
+    "mysql2": "3.26.6"
   }
 }

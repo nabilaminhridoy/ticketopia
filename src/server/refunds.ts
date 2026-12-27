@@ -26,6 +26,10 @@ export async function requestRefund(input: {
   }
   if (["CANCELLED"].includes(txn.status)) throw new BusinessError("Transaction is cancelled");
 
+  const paid = await prisma.payment.findFirst({ where: { transactionId: txn.id, kind: "FULL_PAYMENT", status: "SUCCEEDED" } });
+  if (!paid) throw new BusinessError("There is no completed payment to refund");
+  const released = await prisma.sellerPayout.findFirst({ where: { transactionId: txn.id, status: { in: ["PROCESSING", "PAID"] } } });
+  if (released) throw new BusinessError("The seller has already been paid. Please contact support.");
   const already = txn.refundRequests.find((r) => !["REJECTED", "FAILED"].includes(r.status));
   if (already) throw new BusinessError("A refund request already exists for this transaction", { code: "DUPLICATE_REFUND_REQUEST" });
 
@@ -63,7 +67,6 @@ export async function reviewRefund(input: { refundId: string; adminId: string; a
   }
 
   // APPROVE → PROCESSING → execute → PROCESSED (approval is NOT the same as processed)
-  await prisma.refundRequest.update({ where: { id: refund.id }, data: { status: "PROCESSING", reviewerId: input.adminId, reviewNotes: input.notes ?? null } });
 
   const payment = await prisma.payment.findFirst({
     where: { transactionId: refund.transactionId, kind: "FULL_PAYMENT", status: "SUCCEEDED" },
@@ -73,6 +76,20 @@ export async function reviewRefund(input: { refundId: string; adminId: string; a
 
   const alreadyRefunded = await prisma.refundTransaction.findFirst({ where: { refundRequestId: refund.id, status: "SUCCEEDED" } });
   if (alreadyRefunded) throw new BusinessError("Duplicate refund execution blocked (idempotency)", { code: "DUPLICATE_REFUND_EXECUTION" });
+
+  // Claim the request so two approvals cannot both send money
+  const claim = await prisma.refundRequest.updateMany({
+    where: { id: refund.id, status: { in: ["REQUESTED", "UNDER_REVIEW", "FAILED"] } },
+    data: { status: "PROCESSING", reviewerId: input.adminId, reviewNotes: input.notes ?? null },
+  });
+  if (claim.count !== 1) throw new BusinessError("Refund is already being processed", { status: 409 });
+  // A refunded order must not also be paid out to the seller
+  const released = await prisma.sellerPayout.findFirst({ where: { transactionId: refund.transactionId, status: { in: ["PROCESSING", "PAID"] } } });
+  if (released) {
+    await prisma.refundRequest.update({ where: { id: refund.id }, data: { status: "FAILED" } });
+    throw new BusinessError("The seller has already been paid for this order", { status: 409 });
+  }
+  await prisma.sellerPayout.updateMany({ where: { transactionId: refund.transactionId }, data: { status: "ON_HOLD" } });
 
   const gateway = gatewayFor((payment.gateway as GatewayName) ?? "MOCK");
   const refundAmount = new Prisma.Decimal(refund.transaction.ticketPrice); // fee is ordinarily non-refundable

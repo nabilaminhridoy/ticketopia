@@ -1,4 +1,4 @@
-// Central status/enum constants. SQLite does not support Prisma enums,
+// Central status/enum constants. Statuses are strings rather than Prisma enums,
 // so every status column is a string validated against these maps.
 
 export const ROLES = ["USER", "ADMIN", "SUPER_ADMIN"] as const;
@@ -25,7 +25,7 @@ export const ELIGIBILITY_STATUSES = ["ELIGIBLE", "INELIGIBLE", "REQUIRES_REVIEW"
 export type EligibilityStatus = (typeof ELIGIBILITY_STATUSES)[number];
 
 export const LISTING_STATUSES = [
-  "DRAFT", "PENDING_APPROVAL", "APPROVED", "ACTIVE", "PAUSED",
+  "DRAFT", "PENDING_APPROVAL", "APPROVED", "ACTIVE", "RESERVED", "PAUSED",
   "REJECTED", "EXPIRED", "SOLD", "CANCELLED",
 ] as const;
 

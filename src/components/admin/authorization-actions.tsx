@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-url";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/client";
@@ -30,7 +31,7 @@ export function AuthorizationActions({ providerId, providerCode, currentStatus, 
       };
     }
     try {
-      const res = await fetch("/api/admin/listings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const res = await apiFetch("/api/admin/listings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const json = await res.json();
       if (!res.ok || !json.ok) {
         setError(json.error ?? "Update failed");
@@ -52,7 +53,7 @@ export function AuthorizationActions({ providerId, providerCode, currentStatus, 
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/admin/listings", {
+      const res = await apiFetch("/api/admin/listings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ providerId, policyRules: form.get("policyRules") }),

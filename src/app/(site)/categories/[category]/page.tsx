@@ -34,14 +34,14 @@ export default async function CategoryPage({ params }: Props) {
           </span>
         )}
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-navy-900">{cat.name} tickets</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-ink">{cat.name} tickets</h1>
           <p className="mt-1 max-w-2xl text-sm text-slate-500">{cat.description}</p>
         </div>
       </div>
 
       <p className="mt-4 text-xs text-slate-400">
         {listings.length} live listing{listings.length === 1 ? "" : "s"} ·{" "}
-        <Link href="/tickets" className="font-semibold text-brand-600 hover:underline">clear category filter</Link>
+        <Link href="/browse-tickets" className="font-semibold text-brand-600 hover:underline">clear category filter</Link>
       </p>
 
       {listings.length > 0 ? (
@@ -63,7 +63,7 @@ export default async function CategoryPage({ params }: Props) {
             title={`No live ${cat.name.toLowerCase()} listings right now`}
             description="Listings appear here after provider authorization, ticket verification, price verification and admin approval."
             action={
-              <Link href="/sell" className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">
+              <Link href="/sell-tickets" className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">
                 Sell a {cat.name.toLowerCase()} ticket
               </Link>
             }

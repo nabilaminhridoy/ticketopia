@@ -29,9 +29,10 @@ export async function POST(req: Request) {
     const payment = await prisma.payment.findUnique({ where: { id: paymentId }, include: { transaction: true } });
     if (!payment) throw new BusinessError("Payment not found", { status: 404 });
     if (payment.transaction.buyerId !== user.id) throw new BusinessError("Not authorized", { status: 403 });
+    if (payment.gateway !== "MOCK") throw new BusinessError("Not a mock payment", { status: 409 });
     if (payment.status !== "INITIATED" && payment.status !== "PENDING") throw new BusinessError("Payment already finalized");
 
-    const gateway = gatewayFor(payment.gateway === "BKASH" ? "BKASH" : "MOCK");
+    const gateway = gatewayFor("MOCK");
     const verified = await gateway.verifyCallback({ paymentId, gatewayRef: payment.gatewayRef ?? paymentId, params: { outcome, trxId: trxId ?? "" } });
 
     await markPaymentOutcome({
@@ -44,7 +45,7 @@ export async function POST(req: Request) {
 
     return ok({
       status: verified.status,
-      redirect: verified.status === "SUCCEEDED" ? `/dashboard/purchases/${payment.transactionId}` : `/dashboard/purchases/${payment.transactionId}?payment=${verified.status.toLowerCase()}`,
+      redirect: verified.status === "SUCCEEDED" ? `/user/dashboard/purchases/${payment.transactionId}` : `/user/dashboard/purchases/${payment.transactionId}?payment=${verified.status.toLowerCase()}`,
     });
   });
 }

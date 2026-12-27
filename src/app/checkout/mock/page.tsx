@@ -7,6 +7,6 @@ export const metadata = { title: "Sandbox checkout" };
 
 export default async function MockCheckoutPage() {
   const user = await getSessionUser();
-  if (!user) redirect("/login?next=/checkout/mock");
+  if (!user) redirect("/user/login?next=/checkout/mock");
   return <MockCheckoutClient />;
 }

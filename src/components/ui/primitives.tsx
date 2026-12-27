@@ -2,7 +2,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-xl2 border border-slate-200 bg-white shadow-card", className)} {...props} />;
+  return <div className={cn("rounded-xl2 border border-slate-200 bg-surface shadow-card", className)} {...props} />;
 }
 
 export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
@@ -10,7 +10,7 @@ export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDiv
 }
 
 export function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
-  return <h3 className={cn("text-base font-semibold text-navy-900", className)} {...props} />;
+  return <h3 className={cn("text-base font-semibold text-ink", className)} {...props} />;
 }
 
 export function CardDescription({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
@@ -28,9 +28,9 @@ export function CardFooter({ className, ...props }: React.HTMLAttributes<HTMLDiv
 // ── Badge ──
 const badgeStyles: Record<string, string> = {
   gray: "bg-slate-100 text-slate-700 ring-slate-200",
-  navy: "bg-navy-50 text-navy-800 ring-navy-100",
+  navy: "bg-slate-50 text-ink ring-slate-200",
   blue: "bg-brand-50 text-brand-700 ring-brand-100",
-  cyan: "bg-cyanx-50 text-cyanx-600 ring-cyanx-100",
+  cyan: "bg-accent-50 text-success-600 ring-accent-100",
   green: "bg-emerald-50 text-emerald-700 ring-emerald-100",
   amber: "bg-amber-50 text-amber-700 ring-amber-100",
   red: "bg-red-50 text-red-700 ring-red-100",
@@ -82,9 +82,9 @@ export function StatusBadge({ status, className }: { status: string; className?:
 
 export function EmptyState({ icon, title, description, action }: { icon?: React.ReactNode; title: string; description?: string; action?: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl2 border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-      {icon && <div className="mb-3 text-slate-300">{icon}</div>}
-      <h3 className="text-sm font-semibold text-navy-900">{title}</h3>
+    <div className="flex flex-col items-center justify-center rounded-xl2 border border-dashed border-slate-300 bg-surface px-6 py-14 text-center">
+      {icon && <div className="mb-3 text-slate-600">{icon}</div>}
+      <h3 className="text-sm font-semibold text-ink">{title}</h3>
       {description && <p className="mt-1 max-w-sm text-sm text-slate-500">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>

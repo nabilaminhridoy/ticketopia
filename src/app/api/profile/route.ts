@@ -1,15 +1,14 @@
 import { prisma } from "@/lib/db";
 import { handle, ok, BusinessError } from "@/server/api";
-import { requireUser, sha256, generateOtp } from "@/server/auth";
+import { requireUser } from "@/server/auth";
 import { z } from "zod";
 import { audit } from "@/server/audit";
-import { notify, notifyTemplate } from "@/server/notifications";
 
 const updateSchema = z.object({
   name: z.string().min(2).max(100).optional(),
   phone: z.string().regex(/^\+?\d{10,15}$/).nullable().optional(),
   avatarFileId: z.string().optional(),
-  prefs: z.record(z.record(z.boolean())).optional(),
+  prefs: z.record(z.string(), z.record(z.string(), z.boolean())).optional(),
 });
 
 /** GET/PATCH /api/profile — profile read & update, notification preferences. */
@@ -64,15 +63,6 @@ export async function PATCH(req: Request) {
     await prisma.user.update({ where: { id: user.id }, data });
     await audit({ actorId: user.id, action: "PROFILE_UPDATED", entityType: "User", entityId: user.id });
 
-    // If a new phone was set, start phone verification automatically
-    if (data.phone) {
-      const otp = generateOtp();
-      await prisma.otpCode.create({
-        data: { userId: user.id, channel: "PHONE", purpose: "VERIFY_PHONE", codeHash: sha256(otp), expiresAt: new Date(Date.now() + 10 * 60000) },
-      });
-      await notifyTemplate(user.id, "auth.otp", { code: otp, name: user.name });
-      await notify({ userId: user.id, category: "SECURITY", title: "Verify your phone", body: "A verification code was generated for your new phone number." });
-    }
     return ok({ updated: true });
   });
 }

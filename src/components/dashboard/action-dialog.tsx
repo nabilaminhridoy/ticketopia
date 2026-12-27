@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-url";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/client";
@@ -61,7 +62,7 @@ export function ActionDialog({
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const res = await apiFetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const json = await res.json().catch(() => ({ ok: false, error: "Unexpected response" }));
       if (!res.ok || !json.ok) {
         setError(json.error ?? `Failed (${res.status})`);

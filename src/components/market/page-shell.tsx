@@ -4,10 +4,10 @@ import Link from "next/link";
 export function PageShell({ title, lead, badge, children }: { title: string; lead?: string; badge?: string; children: React.ReactNode }) {
   return (
     <div className="bg-slate-50">
-      <div className="border-b border-slate-200 bg-white">
+      <div className="border-b border-slate-200 bg-surface">
         <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
           {badge && <Badge tone="blue">{badge}</Badge>}
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-navy-900">{title}</h1>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink">{title}</h1>
           {lead && <p className="mt-3 max-w-2xl leading-relaxed text-slate-600">{lead}</p>}
         </div>
       </div>
@@ -18,8 +18,8 @@ export function PageShell({ title, lead, badge, children }: { title: string; lea
 
 export function Section({ title, children }: { title?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-xl2 border border-slate-200 bg-white p-6 shadow-card">
-      {title && <h2 className="text-lg font-bold text-navy-900">{title}</h2>}
+    <section className="rounded-xl2 border border-slate-200 bg-surface p-6 shadow-card">
+      {title && <h2 className="text-lg font-bold text-ink">{title}</h2>}
       <div className={title ? "mt-3 space-y-3" : "space-y-3"}>{children}</div>
     </section>
   );

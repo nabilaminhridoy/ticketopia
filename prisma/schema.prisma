@@ -1,17 +1,12 @@
 // Ticketopia — Prisma schema
-// NOTE: This sandbox provides no PostgreSQL server, so the schema targets SQLite.
-// To move to PostgreSQL in production: change `provider` to "postgresql", keep the
-// same models, and add native column attributes (@db.Text / @db.Decimal(14,2)) if
-// desired. Status fields are strings constrained by constant maps in src/lib/enums.ts
-// (SQLite does not support Prisma enums; keeps the schema portable).
+// PostgreSQL. Status fields are strings constrained by constant maps in src/lib/enums.ts.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider = "postgresql"
 }
 
 // ─────────────────────────── Identity & Access ───────────────────────────

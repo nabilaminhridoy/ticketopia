@@ -2,9 +2,10 @@
 // Ticketopia demo seed — DEVELOPMENT/DEMO ONLY.
 // Everything created here is synthetic and clearly labelled in the UI.
 import { PrismaClient, Prisma } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { hash } from "@node-rs/argon2";
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 
 const H = 3600 * 1000;
 const D = 24 * H;
@@ -118,6 +119,9 @@ async function main() {
   }
 
   // ── Users ──
+  if (process.env.NODE_ENV === "production" && process.env.SEED_DEMO !== "true") {
+    throw new Error("Refusing to seed demo accounts with published passwords in production");
+  }
   const mkUser = async (email: string, name: string, role: "USER" | "ADMIN" | "SUPER_ADMIN", password: string, extra?: Partial<{ phone: string; emailVerified: boolean; phoneVerified: boolean }>) => {
     const hashStr = await hash(password, { memoryCost: 19456, timeCost: 2, parallelism: 1 });
     return prisma.user.upsert({

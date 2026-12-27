@@ -23,7 +23,9 @@ export async function POST(req: Request) {
       where: { userId: user.id, purpose: "PASSWORD_RESET", consumedAt: null, expiresAt: { gt: new Date() } },
       orderBy: { createdAt: "desc" },
     });
-    if (!record || record.codeHash !== sha256(input.code)) {
+    // Five attempts per code
+    const attempt = record && (await prisma.otpCode.updateMany({ where: { id: record.id, attempts: { lt: 5 } }, data: { attempts: { increment: 1 } } }));
+    if (!record || attempt?.count !== 1 || record.codeHash !== sha256(input.code)) {
       throw new BusinessError("Invalid or expired code");
     }
     await prisma.$transaction([

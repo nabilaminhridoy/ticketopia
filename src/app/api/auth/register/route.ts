@@ -1,8 +1,9 @@
 import { prisma } from "@/lib/db";
 import { handle, ok, rateLimit, clientIp, BusinessError } from "@/server/api";
-import { hashPassword, generateOtp, sha256, createSession, verifyPassword } from "@/server/auth";
+import { hashPassword } from "@/server/auth";
 import { z } from "zod";
 import { notify, notifyTemplate } from "@/server/notifications";
+import { sendOtp } from "@/server/otp";
 import { audit } from "@/server/audit";
 
 const registerSchema = z.object({
@@ -34,12 +35,8 @@ export async function POST(req: Request) {
     });
     await prisma.notificationPreference.create({ data: { userId: user.id, prefs: "{}" } });
 
-    // Email OTP (email verification required before buying)
-    const code = generateOtp();
-    await prisma.otpCode.create({
-      data: { userId: user.id, channel: "EMAIL", purpose: "VERIFY_EMAIL", codeHash: sha256(code), expiresAt: new Date(Date.now() + 10 * 60000) },
-    });
-    await notifyTemplate(user.id, "auth.otp", { code, name: user.name });
+    // Email verification code
+    await sendOtp(user, "VERIFY_EMAIL", "EMAIL");
     await notifyTemplate(user.id, "auth.welcome", { name: user.name });
     await audit({ actorId: user.id, action: "USER_REGISTERED", entityType: "User", entityId: user.id, ip });
 

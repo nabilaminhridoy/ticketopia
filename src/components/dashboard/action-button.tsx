@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-url";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/client";
@@ -25,7 +26,7 @@ export function ActionButton({ endpoint, body, method = "POST", confirmText, suc
     if (confirmText && !window.confirm(confirmText)) return;
     setLoading(true);
     try {
-      const res = await fetch(endpoint, {
+      const res = await apiFetch(endpoint, {
         method,
         ...(multipart ? { body: multipart } : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
       });

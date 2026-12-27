@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-url";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/client";
@@ -21,7 +22,7 @@ export function PayoutAccountForm() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/payout-accounts", {
+      const res = await apiFetch("/api/payout-accounts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

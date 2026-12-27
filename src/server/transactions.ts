@@ -15,21 +15,25 @@ import { idempotencyKeyFor } from "@/server/policy/engine";
 // Every transition is validated server-side and journalled in TransactionEvent.
 // ─────────────────────────────────────────────────────────────────────────────
 
+const OPEN_PAYMENT = ["INITIATED", "PENDING", "PROCESSING"];
+
 export async function transition(
   txnId: string,
   to: string,
   actor: "SYSTEM" | "BUYER" | "SELLER" | "ADMIN",
   reason?: string,
-  data?: Record<string, unknown>
+  data?: Record<string, unknown>,
+  db: Prisma.TransactionClient = prisma
 ) {
-  const txn = await prisma.transaction.findUnique({ where: { id: txnId } });
+  const txn = await db.transaction.findUnique({ where: { id: txnId } });
   if (!txn) throw new BusinessError("Transaction not found", { status: 404 });
   if (txn.status === to) return txn; // idempotent
   if (!canTransition(txn.status, to)) {
     throw new BusinessError(`Illegal state transition ${txn.status} → ${to}`, { code: "ILLEGAL_TRANSITION" });
   }
-  const updated = await prisma.transaction.update({
-    where: { id: txnId },
+  // Compare-and-set: apply only if nobody else moved the transaction meanwhile
+  const moved = await db.transaction.updateMany({
+    where: { id: txnId, status: txn.status },
     data: {
       status: to,
       completedAt: to === "COMPLETED" ? new Date() : undefined,
@@ -37,7 +41,8 @@ export async function transition(
       cancelReason: to === "CANCELLED" ? reason ?? null : undefined,
     },
   });
-  await prisma.transactionEvent.create({
+  if (moved.count !== 1) throw new BusinessError("Transaction changed, please retry", { status: 409 });
+  await db.transactionEvent.create({
     data: {
       transactionId: txnId,
       fromStatus: txn.status,
@@ -47,7 +52,29 @@ export async function transition(
       data: JSON.stringify(data ?? {}),
     },
   });
-  return updated;
+  return db.transaction.findUniqueOrThrow({ where: { id: txnId } });
+}
+
+/** Put a reserved listing back on sale. */
+async function releaseListing(db: Prisma.TransactionClient, listingId: string) {
+  await db.listing.updateMany({ where: { id: listingId, status: "RESERVED" }, data: { status: "ACTIVE" } });
+}
+
+/** Cancel unpaid purchases older than `before`, with their open payments, and free the listings. */
+export async function expireStalePayments(before: Date) {
+  const stale = await prisma.transaction.findMany({ where: { status: "AWAITING_PAYMENT", createdAt: { lt: before } }, take: 50 });
+  for (const t of stale) {
+    await prisma.$transaction(async (tx) => {
+      const moved = await tx.transaction.updateMany({
+        where: { id: t.id, status: "AWAITING_PAYMENT" },
+        data: { status: "CANCELLED", cancelledAt: new Date(), cancelReason: "payment_timeout" },
+      });
+      if (moved.count !== 1) return; // paid in the meantime
+      await tx.transactionEvent.create({ data: { transactionId: t.id, fromStatus: "AWAITING_PAYMENT", toStatus: "CANCELLED", actor: "SYSTEM", reason: "payment_timeout" } });
+      await tx.payment.updateMany({ where: { transactionId: t.id, status: { in: OPEN_PAYMENT } }, data: { status: "CANCELLED" } });
+      await releaseListing(tx, t.listingId);
+    });
+  }
 }
 
 /** Buyer purchases an ACTIVE listing. Price/fee computed server-side only. */
@@ -64,12 +91,6 @@ export async function createPurchase(input: { listingId: string; buyerId: string
     throw new BusinessError("Ticket is not resale-eligible");
   }
 
-  // Do not allow two concurrent purchases of the same listing
-  const existing = await prisma.transaction.findFirst({
-    where: { listingId: listing.id, status: { notIn: ["CANCELLED"] } },
-  });
-  if (existing) throw new BusinessError("This listing already has an active purchase in progress");
-
   const policy = await loadFeePolicy();
   const totals = computeTotals(listing.resalePrice, policy);
   const isHardcopy = listing.ticket.ticketType === "HARDCOPY";
@@ -77,7 +98,15 @@ export async function createPurchase(input: { listingId: string; buyerId: string
   const scheduledEnd = listing.ticket.scheduledEndTime ?? addHours(listing.ticket.eventDate ?? new Date(), 6);
   const graceEndsAt = addHours(scheduledEnd, GRACE_HOURS);
 
-  const txn = await prisma.$transaction(async (tx) => {
+  const amountDue = isHardcopy ? totals.fee : totals.total;
+
+  const { txn, payment } = await prisma.$transaction(async (tx) => {
+    // Atomic claim: only one buyer can move the listing out of ACTIVE
+    const claim = await tx.listing.updateMany({
+      where: { id: listing.id, status: "ACTIVE" },
+      data: { status: "RESERVED" },
+    });
+    if (claim.count !== 1) throw new BusinessError("This listing already has an active purchase in progress", { status: 409 });
     const created = await tx.transaction.create({
       data: {
         code: genCode("TRX"),
@@ -106,22 +135,20 @@ export async function createPurchase(input: { listingId: string; buyerId: string
         status: "PENDING",
       },
     });
-    return created;
-  });
-
-  // Payment initiation — buyer pays fee only (hardcopy) or full amount (online copy).
-  const amountDue = isHardcopy ? totals.fee : totals.total;
-  const payment = await prisma.payment.create({
-    data: {
-      transactionId: txn.id,
-      kind: isHardcopy ? "PLATFORM_FEE" : "FULL_PAYMENT",
-      gateway: "MOCK",
-      amount: amountDue,
-      currency: "BDT",
-      status: "INITIATED",
-      mode: process.env.PAYMENT_MODE === "live" ? "LIVE" : "SANDBOX",
-      idempotencyKey: idempotencyKeyFor("pay", txn.id, isHardcopy ? "fee" : "full"),
-    },
+    // Buyer pays the fee only (hardcopy) or the full amount (online copy)
+    const payment = await tx.payment.create({
+      data: {
+        transactionId: created.id,
+        kind: isHardcopy ? "PLATFORM_FEE" : "FULL_PAYMENT",
+        gateway: "MOCK",
+        amount: amountDue,
+        currency: "BDT",
+        status: "INITIATED",
+        mode: process.env.PAYMENT_MODE === "live" ? "LIVE" : "SANDBOX",
+        idempotencyKey: idempotencyKeyFor("pay", created.id, isHardcopy ? "fee" : "full"),
+      },
+    });
+    return { txn: created, payment };
   });
 
   await notify({
@@ -139,45 +166,65 @@ export async function createPurchase(input: { listingId: string; buyerId: string
 export async function markPaymentOutcome(input: { paymentId: string; status: "SUCCEEDED" | "FAILED" | "CANCELLED"; gatewayRef?: string; raw?: Record<string, unknown> }) {
   const payment = await prisma.payment.findUnique({ where: { id: input.paymentId }, include: { transaction: { include: { listing: true } } } });
   if (!payment) throw new BusinessError("Payment not found", { status: 404 });
-  if (payment.status === "SUCCEEDED") return payment; // idempotent — never double-apply
-
-  const updated = await prisma.payment.update({
-    where: { id: payment.id },
-    data: {
-      status: input.status,
-      gatewayRef: input.gatewayRef ?? payment.gatewayRef,
-      rawPayload: JSON.stringify(input.raw ?? {}),
-    },
-  });
-
-  if (input.status !== "SUCCEEDED") {
-    await transition(payment.transactionId, "CANCELLED", "SYSTEM", `payment_${input.status.toLowerCase()}`);
-    return updated;
-  }
-
-  await transition(payment.transactionId, "PAYMENT_CONFIRMED", "SYSTEM", "payment_confirmed", { gatewayRef: input.gatewayRef });
-
+  const succeeded = input.status === "SUCCEEDED";
   const txn = payment.transaction;
-  const ledgerRows: Prisma.LedgerEntryCreateManyInput[] = [];
-  if (payment.kind === "PLATFORM_FEE") {
-    ledgerRows.push({ transactionId: txn.id, type: "PLATFORM_FEE", account: "PLATFORM_REVENUE", credit: payment.amount, currency: "BDT", note: "Platform fee collected online (hardcopy flow)" });
-    ledgerRows.push({ transactionId: txn.id, type: "PAYMENT_ACK", account: "BUYER_PAYS", debit: payment.amount, currency: "BDT", note: "Buyer paid platform fee" });
-    ledgerRows.push({ transactionId: txn.id, type: "SELLER_TICKET_PRICE", account: "SELLER_RECEIVABLE", credit: txn.ticketPrice, currency: "BDT", note: "Seller receives ticket price directly at handover (not held by platform)" });
-  } else {
-    ledgerRows.push({ transactionId: txn.id, type: "SELLER_TICKET_PRICE", account: "SELLER_RECEIVABLE", credit: txn.ticketPrice, currency: "BDT", note: "Ticket price collected (online copy)" });
-    ledgerRows.push({ transactionId: txn.id, type: "PLATFORM_FEE", account: "PLATFORM_REVENUE", credit: txn.platformFee, currency: "BDT", note: "Platform fee collected (online copy)" });
-  }
-  await prisma.ledgerEntry.createMany({ data: ledgerRows });
 
-  await prisma.listing.update({ where: { id: txn.listingId }, data: { status: "SOLD" } });
-  await prisma.listingEvent.create({ data: { listingId: txn.listingId, type: "SOLD", data: JSON.stringify({ transactionId: txn.id }) } });
+  // All writes commit together, so a failure leaves the payment open for a retry
+  const result = await prisma.$transaction(async (tx) => {
+    // A success may still arrive after a failure or timeout: the money was taken, so record it
+    const claim = await tx.payment.updateMany({
+      where: { id: payment.id, status: { in: succeeded ? [...OPEN_PAYMENT, "FAILED", "CANCELLED"] : OPEN_PAYMENT } },
+      data: {
+        status: input.status,
+        gatewayRef: input.gatewayRef ?? payment.gatewayRef,
+        rawPayload: JSON.stringify(input.raw ?? {}),
+      },
+    });
+    const updated = await tx.payment.findUniqueOrThrow({ where: { id: payment.id } });
+    if (claim.count !== 1) return { updated, outcome: "DUPLICATE" as const };
 
-  // Move fulfillment forward
-  if (txn.ticketType === "ONLINE_COPY") {
-    await transition(txn.id, "FULFILLMENT_PROCESSING", "SYSTEM", "provider_transfer_initiated");
-  } else {
-    await transition(txn.id, "FULFILLMENT_PENDING", "SYSTEM", "awaiting_physical_handover");
+    const current = await tx.transaction.findUniqueOrThrow({ where: { id: txn.id } });
+    if (current.status !== "AWAITING_PAYMENT") {
+      return { updated, outcome: succeeded ? ("LATE" as const) : ("DUPLICATE" as const) };
+    }
+
+    if (!succeeded) {
+      await transition(txn.id, "CANCELLED", "SYSTEM", `payment_${input.status.toLowerCase()}`, undefined, tx);
+      await releaseListing(tx, txn.listingId);
+      return { updated, outcome: "CANCELLED" as const };
+    }
+
+    await transition(txn.id, "PAYMENT_CONFIRMED", "SYSTEM", "payment_confirmed", { gatewayRef: input.gatewayRef }, tx);
+
+    const ledgerRows: Prisma.LedgerEntryCreateManyInput[] = [];
+    if (payment.kind === "PLATFORM_FEE") {
+      ledgerRows.push({ transactionId: txn.id, type: "PLATFORM_FEE", account: "PLATFORM_REVENUE", credit: payment.amount, currency: "BDT", note: "Platform fee collected online (hardcopy flow)" });
+      ledgerRows.push({ transactionId: txn.id, type: "PAYMENT_ACK", account: "BUYER_PAYS", debit: payment.amount, currency: "BDT", note: "Buyer paid platform fee" });
+      ledgerRows.push({ transactionId: txn.id, type: "SELLER_TICKET_PRICE", account: "SELLER_RECEIVABLE", credit: txn.ticketPrice, currency: "BDT", note: "Seller receives ticket price directly at handover (not held by platform)" });
+    } else {
+      ledgerRows.push({ transactionId: txn.id, type: "SELLER_TICKET_PRICE", account: "SELLER_RECEIVABLE", credit: txn.ticketPrice, currency: "BDT", note: "Ticket price collected (online copy)" });
+      ledgerRows.push({ transactionId: txn.id, type: "PLATFORM_FEE", account: "PLATFORM_REVENUE", credit: txn.platformFee, currency: "BDT", note: "Platform fee collected (online copy)" });
+    }
+    await tx.ledgerEntry.createMany({ data: ledgerRows });
+
+    await tx.listing.update({ where: { id: txn.listingId }, data: { status: "SOLD" } });
+    await tx.listingEvent.create({ data: { listingId: txn.listingId, type: "SOLD", data: JSON.stringify({ transactionId: txn.id }) } });
+
+    // Move fulfillment forward
+    if (txn.ticketType === "ONLINE_COPY") {
+      await transition(txn.id, "FULFILLMENT_PROCESSING", "SYSTEM", "provider_transfer_initiated", undefined, tx);
+    } else {
+      await transition(txn.id, "FULFILLMENT_PENDING", "SYSTEM", "awaiting_physical_handover", undefined, tx);
+    }
+    return { updated, outcome: "CONFIRMED" as const };
+  });
+  const updated = result.updated;
+
+  if (result.outcome === "LATE") {
+    await audit({ action: "LATE_PAYMENT_NEEDS_REFUND", entityType: "Payment", entityId: payment.id, meta: { transactionId: txn.id } });
+    await notify({ userId: txn.buyerId, category: "PAYMENT", title: "Payment received after cancellation", body: `Your payment for ${txn.code} arrived after the order was cancelled. Please contact support for a refund.`, data: { transactionId: txn.id } });
   }
+  if (result.outcome !== "CONFIRMED") return updated;
 
   await notify({ userId: txn.buyerId, category: "PAYMENT", title: "Payment confirmed", body: `Payment for ${txn.code} was confirmed.`, data: { transactionId: txn.id } });
   await notify({ userId: txn.sellerId, category: "PAYMENT", title: "Payment confirmed", body: `Payment for your sale ${txn.code} was confirmed.`, data: { transactionId: txn.id } });
@@ -266,11 +313,20 @@ export async function setGrace(txnId: string) {
   }
 }
 
+/** Seller handover steps apply only to a paid hardcopy order still awaiting handover. */
+function requireHandoverState(txn: { ticketType: string; status: string }) {
+  if (txn.ticketType !== "HARDCOPY" || txn.status !== "FULFILLMENT_PENDING") {
+    throw new BusinessError("Handover is not possible for this order now", { status: 409 });
+  }
+}
+
 /** Hardcopy handover acknowledgements. */
 export async function arrangeHandover(txnId: string, sellerId: string, input: { method: "FACE_TO_FACE" | "COURIER"; locationHint?: string; courierName?: string; courierFee?: number }) {
   const txn = await prisma.transaction.findUnique({ where: { id: txnId }, include: { fulfillment: true } });
   if (!txn || txn.sellerId !== sellerId) throw new BusinessError("Not authorized for this transaction", { status: 403 });
   if (!txn.fulfillment) throw new BusinessError("Fulfillment record missing");
+  requireHandoverState(txn);
+  if (txn.fulfillment.status !== "PENDING") throw new BusinessError("Handover is already arranged");
   await prisma.fulfillmentRecord.update({
     where: { id: txn.fulfillment.id },
     data: {
@@ -293,6 +349,7 @@ export async function arrangeHandover(txnId: string, sellerId: string, input: { 
 export async function sellerAcknowledgeHandover(txnId: string, sellerId: string, evidenceFileId?: string) {
   const txn = await prisma.transaction.findUnique({ where: { id: txnId }, include: { fulfillment: true } });
   if (!txn || txn.sellerId !== sellerId || !txn.fulfillment) throw new BusinessError("Not authorized", { status: 403 });
+  requireHandoverState(txn);
   await prisma.fulfillmentRecord.update({
     where: { id: txn.fulfillment.id },
     data: { sellerAcknowledgedAt: new Date(), status: "DELIVERED", handoverEvidenceFileId: evidenceFileId ?? null },
@@ -306,6 +363,8 @@ export async function sellerAcknowledgeHandover(txnId: string, sellerId: string,
 export async function buyerConfirmReceipt(txnId: string, buyerId: string, proofFileId?: string) {
   const txn = await prisma.transaction.findUnique({ where: { id: txnId }, include: { fulfillment: true } });
   if (!txn || txn.buyerId !== buyerId || !txn.fulfillment) throw new BusinessError("Not authorized", { status: 403 });
+  // Receipt can only be confirmed after the ticket was delivered
+  if (txn.fulfillment.status !== "DELIVERED") throw new BusinessError("Nothing to confirm yet");
   await prisma.fulfillmentRecord.update({
     where: { id: txn.fulfillment.id },
     data: { buyerConfirmedAt: new Date(), status: "CONFIRMED", handoverEvidenceFileId: proofFileId ?? txn.fulfillment.handoverEvidenceFileId },
@@ -380,6 +439,10 @@ export async function raiseDispute(input: { transactionId: string; userId: strin
   if (!txn) throw new BusinessError("Transaction not found", { status: 404 });
   if (txn.buyerId !== input.userId && txn.sellerId !== input.userId) throw new BusinessError("Not a participant of this transaction", { status: 403 });
 
+  if (["AWAITING_PAYMENT", "CANCELLED", "COMPLETED"].includes(txn.status)) {
+    throw new BusinessError("A dispute cannot be raised on this order", { status: 409 });
+  }
+
   const active = await prisma.dispute.findFirst({ where: { transactionId: input.transactionId, status: { in: ["OPEN", "UNDER_REVIEW"] } } });
   if (active) throw new BusinessError("A dispute is already open for this transaction");
 
@@ -410,6 +473,7 @@ export async function raiseDispute(input: { transactionId: string; userId: strin
 export async function resolveDispute(input: { disputeId: string; adminId: string; outcome: "RESOLVED_BUYER" | "RESOLVED_SELLER" | "REJECTED"; notes: string }) {
   const dispute = await prisma.dispute.findUnique({ where: { id: input.disputeId }, include: { transaction: true } });
   if (!dispute) throw new BusinessError("Dispute not found", { status: 404 });
+  if (!["OPEN", "UNDER_REVIEW"].includes(dispute.status)) throw new BusinessError("Dispute is already decided");
   await prisma.dispute.update({
     where: { id: dispute.id },
     data: { status: input.outcome, resolutionNotes: input.notes, resolvedBy: input.adminId, resolvedAt: new Date() },
@@ -448,8 +512,12 @@ export async function providerConfirm(txnId: string) {
 }
 
 export async function cancelTransaction(txnId: string, actorId: string, reason: string) {
-  await transition(txnId, "CANCELLED", "ADMIN", reason);
-  await prisma.listing.updateMany({ where: { id: (await prisma.transaction.findUnique({ where: { id: txnId } }))?.listingId }, data: { status: "ACTIVE" } }).catch(() => undefined);
+  await prisma.$transaction(async (tx) => {
+    const txn = await transition(txnId, "CANCELLED", "ADMIN", reason, undefined, tx);
+    await tx.payment.updateMany({ where: { transactionId: txnId, status: { in: OPEN_PAYMENT } }, data: { status: "CANCELLED" } });
+    await tx.listing.updateMany({ where: { id: txn.listingId, status: { in: ["RESERVED", "SOLD"] } }, data: { status: "ACTIVE" } });
+    await tx.sellerPayout.updateMany({ where: { transactionId: txnId, status: { in: ["PENDING", "ELIGIBLE", "ON_HOLD"] } }, data: { status: "CANCELLED" } });
+  });
   await audit({ action: "TRANSACTION_CANCELLED", actorId, entityType: "Transaction", entityId: txnId, meta: { reason } });
 }
 

@@ -4,6 +4,7 @@ type PaymentStatusT = "INITIATED" | "PENDING" | "PROCESSING" | "SUCCEEDED" | "FA
 import { prisma } from "@/lib/db";
 import { BusinessError } from "@/server/api";
 import { hmacSign } from "@/server/auth";
+import { sessionSecret } from "@/server/secret";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Payment provider abstraction.
@@ -45,7 +46,7 @@ class MockGateway implements PaymentGateway {
   readonly mode: "SANDBOX" | "LIVE" | "SIMULATED" = process.env.PAYMENT_MODE === "live" ? "LIVE" : "SANDBOX";
 
   async createSession(input: { paymentId: string; amount: Prisma.Decimal; currency: string; callbackUrl: string }) {
-    const gatewayRef = `MOCKPAY-${hmacSign(input.paymentId, process.env.SESSION_SECRET || "dev").slice(0, 14).toUpperCase()}`;
+    const gatewayRef = `MOCKPAY-${hmacSign(input.paymentId, sessionSecret()).slice(0, 14).toUpperCase()}`;
     return { redirectUrl: `/checkout/mock?payment=${input.paymentId}&ref=${gatewayRef}`, gatewayRef };
   }
 
@@ -59,11 +60,11 @@ class MockGateway implements PaymentGateway {
   }
 
   async refund(input: { gatewayRef: string; amount: Prisma.Decimal; idempotencyKey: string }) {
-    return { status: "SUCCEEDED" as const, gatewayRef: `MOCKREFUND-${hmacSign(input.idempotencyKey, process.env.SESSION_SECRET || "dev").slice(0, 12).toUpperCase()}`, raw: { gateway: "mock", amount: input.amount.toString() } };
+    return { status: "SUCCEEDED" as const, gatewayRef: `MOCKREFUND-${hmacSign(input.idempotencyKey, sessionSecret()).slice(0, 12).toUpperCase()}`, raw: { gateway: "mock", amount: input.amount.toString() } };
   }
 
   verifyWebhookSignature(rawBody: string, signature: string) {
-    return hmacSign(rawBody, process.env.SESSION_SECRET || "dev").slice(0, 32) === signature;
+    return hmacSign(rawBody, sessionSecret()).slice(0, 32) === signature;
   }
 }
 
@@ -107,5 +108,5 @@ function params_outcome(params: Record<string, string>): "success" | "fail" | "c
 }
 
 export function webhookSignatureFor(rawBody: string, gateway: string): string {
-  return hmacSign(rawBody, `${process.env.SESSION_SECRET}:${gateway}`).slice(0, 32);
+  return hmacSign(rawBody, `${sessionSecret()}:${gateway}`).slice(0, 32);
 }

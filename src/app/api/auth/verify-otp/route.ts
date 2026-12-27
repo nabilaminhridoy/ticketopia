@@ -1,43 +1,33 @@
 import { prisma } from "@/lib/db";
 import { handle, ok, rateLimit, clientIp, BusinessError } from "@/server/api";
-import { sha256, createSession } from "@/server/auth";
+import { createSession, requestContext } from "@/server/auth";
+import { consumeOtp, clearChallenge } from "@/server/otp";
 import { z } from "zod";
 import { audit } from "@/server/audit";
 
-const schema = z.object({
-  email: z.string().email(),
-  code: z.string().regex(/^\d{6}$/),
-  purpose: z.enum(["VERIFY_EMAIL", "VERIFY_PHONE", "PASSWORD_RESET"]).default("VERIFY_EMAIL"),
-});
+const schema = z.object({ code: z.string().regex(/^\d{6}$/) });
 
 export async function POST(req: Request) {
   return handle(async () => {
     const ip = clientIp(req);
     rateLimit(`otp:${ip}`, 12, 600000);
-    const input = schema.parse(await req.json());
-    const user = await prisma.user.findUnique({ where: { email: input.email.toLowerCase() } });
-    if (!user) throw new BusinessError("Invalid code", { status: 400 });
+    const { code } = schema.parse(await req.json());
+    const { userId, purpose, channel } = await consumeOtp(code);
 
-    const record = await prisma.otpCode.findFirst({
-      where: { userId: user.id, purpose: input.purpose, consumedAt: null, expiresAt: { gt: new Date() } },
-      orderBy: { createdAt: "desc" },
-    });
-    if (!record) throw new BusinessError("No valid code found — request a new one");
-    if (record.attempts >= 5) throw new BusinessError("Too many attempts — request a new code");
-    if (record.codeHash !== sha256(input.code)) {
-      await prisma.otpCode.update({ where: { id: record.id }, data: { attempts: { increment: 1 } } });
-      throw new BusinessError("Incorrect code", { code: "OTP_INVALID" });
+    const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    if (user.status !== "ACTIVE") throw new BusinessError("Account suspended", { status: 403 });
+    const isAdmin = user.role === "ADMIN" || user.role === "SUPER_ADMIN";
+    if ((await requestContext()) === "admin" && !isAdmin) throw new BusinessError("Not allowed", { status: 403 });
+
+    await prisma.user.update({ where: { id: userId }, data: channel === "SMS" ? { phoneVerifiedAt: new Date() } : { emailVerifiedAt: new Date() } });
+
+    // Sessions start at login, or for a new buyer/seller confirming their email
+    if (purpose === "LOGIN" || (purpose === "VERIFY_EMAIL" && !isAdmin)) {
+      await createSession(userId, ip, req.headers.get("user-agent") ?? undefined);
     }
-
-    await prisma.otpCode.update({ where: { id: record.id }, data: { consumedAt: new Date() } });
-    if (input.purpose === "VERIFY_EMAIL") {
-      await prisma.user.update({ where: { id: user.id }, data: { emailVerifiedAt: new Date() } });
-    }
-
-    // Log the user in after verification (registration flow).
-    await createSession(user.id, ip, req.headers.get("user-agent") ?? undefined);
-    await audit({ actorId: user.id, action: "EMAIL_VERIFIED", entityType: "User", entityId: user.id, ip });
-    return ok({ verified: true, redirect: user.role === "USER" ? "/dashboard" : "/admin" });
+    await clearChallenge();
+    await audit({ actorId: userId, actorRole: user.role, action: purpose === "LOGIN" ? "USER_LOGIN" : `${channel}_VERIFIED`, entityType: "User", entityId: userId, ip });
+    return ok({ verified: true });
   });
 }
 

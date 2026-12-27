@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-url";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/client";
@@ -61,7 +62,7 @@ export function TicketSubmitForm({ categories, providers }: { categories: Catego
     setError(null);
     setResult(null);
     try {
-      const res = await fetch("/api/tickets", { method: "POST", body: form });
+      const res = await apiFetch("/api/tickets", { method: "POST", body: form });
       const json = await res.json();
       if (!res.ok || !json.ok) {
         setError(json.error ?? "Submission failed");
@@ -81,11 +82,11 @@ export function TicketSubmitForm({ categories, providers }: { categories: Catego
   return (
     <form onSubmit={submit} className="space-y-6">
       {result && (
-        <div className="rounded-xl2 border border-slate-200 bg-white p-5 shadow-card">
+        <div className="rounded-xl2 border border-slate-200 bg-surface p-5 shadow-card">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <FileSearch className="h-5 w-5 text-brand-600" />
-              <h3 className="text-sm font-bold text-navy-900">Verification pipeline result — {result.reference}</h3>
+              <h3 className="text-sm font-bold text-ink">Verification pipeline result — {result.reference}</h3>
             </div>
             <StatusBadge status={result.decision} />
           </div>
@@ -182,7 +183,7 @@ export function TicketSubmitForm({ categories, providers }: { categories: Catego
         </div>
       )}
 
-      <div className="rounded-xl2 border border-slate-200 bg-white p-4">
+      <div className="rounded-xl2 border border-slate-200 bg-surface p-4">
         <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Ticket documents</p>
         <div className="grid gap-4 sm:grid-cols-3">
           {[

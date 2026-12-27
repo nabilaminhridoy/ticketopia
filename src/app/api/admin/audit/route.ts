@@ -10,7 +10,7 @@ export async function GET(req: Request) {
     const take = Math.min(Number(url.searchParams.get("take") ?? 100), 200);
     const actionFilter = url.searchParams.get("action");
     const events = await prisma.auditEvent.findMany({
-      where: actionFilter ? { action: { contains: actionFilter } } : {},
+      where: actionFilter ? { action: { contains: actionFilter, mode: "insensitive" } } : {},
       orderBy: { createdAt: "desc" },
       take,
       include: { actor: user.role === "SUPER_ADMIN" ? { select: { name: true, email: true, role: true } } : undefined } as never,

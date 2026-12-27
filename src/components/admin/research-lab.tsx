@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-url";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/client";
@@ -67,7 +68,7 @@ export function ResearchLabClient({ scenarios, experiments }: { scenarios: Scena
   async function run() {
     setRunning(true);
     try {
-      const res = await fetch("/api/research/experiments", {
+      const res = await apiFetch("/api/research/experiments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ scenarioId, method, run: true }),
@@ -106,8 +107,8 @@ export function ResearchLabClient({ scenarios, experiments }: { scenarios: Scena
 
   return (
     <>
-      <section className="rounded-xl2 border border-slate-200 bg-white shadow-card">
-        <h2 className="flex items-center gap-2 border-b border-slate-100 px-5 py-3.5 text-sm font-semibold text-navy-900">
+      <section className="rounded-xl2 border border-slate-200 bg-surface shadow-card">
+        <h2 className="flex items-center gap-2 border-b border-slate-100 px-5 py-3.5 text-sm font-semibold text-ink">
           <Play className="h-4 w-4 text-brand-600" /> Run an experiment
         </h2>
         <div className="flex flex-wrap items-end gap-3 px-5 py-4">
@@ -140,8 +141,8 @@ export function ResearchLabClient({ scenarios, experiments }: { scenarios: Scena
       </section>
 
       {/* Comparison matrix */}
-      <section className="rounded-xl2 border border-slate-200 bg-white shadow-card">
-        <h2 className="flex items-center gap-2 border-b border-slate-100 px-5 py-3.5 text-sm font-semibold text-navy-900">
+      <section className="rounded-xl2 border border-slate-200 bg-surface shadow-card">
+        <h2 className="flex items-center gap-2 border-b border-slate-100 px-5 py-3.5 text-sm font-semibold text-ink">
           <GitCompareArrows className="h-4 w-4 text-brand-600" /> Method comparison (best run per method)
         </h2>
         <div className="tp-scrollbar overflow-x-auto px-5 py-4">
@@ -173,9 +174,9 @@ export function ResearchLabClient({ scenarios, experiments }: { scenarios: Scena
                 return (
                   <tr key={label as string} className="border-t border-slate-100">
                     <td className="py-2 font-medium">{label as string}</td>
-                    <td className="py-2">{b1 ? get(b1) : <span className="text-slate-300">run B1</span>}</td>
-                    <td className="py-2">{b2 ? get(b2) : <span className="text-slate-300">run B2</span>}</td>
-                    <td className="py-2 font-semibold text-brand-700">{b3 ? get(b3) : <span className="text-slate-300">run B3</span>}</td>
+                    <td className="py-2">{b1 ? get(b1) : <span className="text-slate-600">run B1</span>}</td>
+                    <td className="py-2">{b2 ? get(b2) : <span className="text-slate-600">run B2</span>}</td>
+                    <td className="py-2 font-semibold text-brand-700">{b3 ? get(b3) : <span className="text-slate-600">run B3</span>}</td>
                   </tr>
                 );
               })}
@@ -197,8 +198,8 @@ export function ResearchLabClient({ scenarios, experiments }: { scenarios: Scena
       </section>
 
       {/* Experiment history + drill-down */}
-      <section className="rounded-xl2 border border-slate-200 bg-white shadow-card">
-        <h2 className="border-b border-slate-100 px-5 py-3.5 text-sm font-semibold text-navy-900">Experiment history</h2>
+      <section className="rounded-xl2 border border-slate-200 bg-surface shadow-card">
+        <h2 className="border-b border-slate-100 px-5 py-3.5 text-sm font-semibold text-ink">Experiment history</h2>
         <div className="divide-y divide-slate-100">
           {experiments.length === 0 && <p className="px-5 py-6 text-center text-sm text-slate-400">No experiments yet — run one above.</p>}
           {experiments.map((e) => (
@@ -208,7 +209,7 @@ export function ResearchLabClient({ scenarios, experiments }: { scenarios: Scena
               className={`flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 px-5 py-3 text-left hover:bg-slate-50 ${selected === e.id ? "bg-brand-50/60" : ""}`}
             >
               <div>
-                <p className="text-sm font-medium text-navy-900">{e.code} · {e.name}</p>
+                <p className="text-sm font-medium text-ink">{e.code} · {e.name}</p>
                 <p className="text-xs text-slate-400">{e.scenario.code} · {formatDateTime(e.createdAt)}</p>
               </div>
               <div className="flex items-center gap-2">
@@ -221,9 +222,9 @@ export function ResearchLabClient({ scenarios, experiments }: { scenarios: Scena
       </section>
 
       {experiment && result && (
-        <section className="rounded-xl2 border border-slate-200 bg-white shadow-card">
+        <section className="rounded-xl2 border border-slate-200 bg-surface shadow-card">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3.5">
-            <h3 className="text-sm font-semibold text-navy-900">Per-case results — {experiment.code} ({experiment.method})</h3>
+            <h3 className="text-sm font-semibold text-ink">Per-case results — {experiment.code} ({experiment.method})</h3>
             <Button variant="outline" size="sm" onClick={exportJson}>
               <Download className="h-3.5 w-3.5" /> Export JSON (SYNTHETIC_SIMULATION)
             </Button>

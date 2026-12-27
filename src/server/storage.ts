@@ -1,4 +1,5 @@
 import "server-only";
+import { sessionSecret } from "@/server/secret";
 import { createReadStream, existsSync } from "fs";
 import { mkdir, writeFile, stat, unlink } from "fs/promises";
 import path from "path";
@@ -10,7 +11,6 @@ function sha256Buf(buf: Buffer): string { return createHash("sha256").update(buf
 import { BusinessError } from "@/server/api";
 
 const STORAGE_DIR = process.env.FILE_STORAGE_DIR || "/home/z/my-project/storage/uploads";
-const SECRET = process.env.SESSION_SECRET || "dev-secret";
 const ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
 const MAX_SIZE = 8 * 1024 * 1024; // 8 MB
 
@@ -78,7 +78,7 @@ function sniffMime(buf: Buffer, declared: string): boolean {
 /** Short-lived HMAC-signed download token. */
 export function signFileToken(fileId: string, ttlSeconds = 300): string {
   const exp = Date.now() + ttlSeconds * 1000;
-  const sig = hmacSign(`${fileId}:${exp}`, SECRET).slice(0, 32);
+  const sig = hmacSign(`${fileId}:${exp}`, sessionSecret()).slice(0, 32);
   return `${exp}.${sig}`;
 }
 
@@ -87,7 +87,7 @@ export function verifyFileToken(fileId: string, token: string): boolean {
   if (!expStr || !sig) return false;
   const exp = Number(expStr);
   if (!Number.isFinite(exp) || exp < Date.now()) return false;
-  const expected = hmacSign(`${fileId}:${exp}`, SECRET).slice(0, 32);
+  const expected = hmacSign(`${fileId}:${exp}`, sessionSecret()).slice(0, 32);
   return constantTimeEquals(sig, expected);
 }
 
@@ -104,6 +104,8 @@ export async function streamFile(fileId: string): Promise<Response> {
       "Content-Length": String(info.size),
       "Content-Disposition": `inline; filename="${encodeURIComponent(rec.originalName)}"`,
       "Cache-Control": "private, max-age=60",
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'; img-src 'self'; frame-ancestors 'none'; sandbox",
     },
   });
 }

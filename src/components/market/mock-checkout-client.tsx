@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-url";
 import * as React from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -31,13 +32,13 @@ export function MockCheckoutClient() {
       setError("Missing payment reference");
       return;
     }
-    fetch("/api/checkout/mock", {
+    apiFetch("/api/checkout/mock", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ paymentId: payment, outcome: "__lookup_only__" }),
     }).catch(() => undefined);
     // Load payment info from session-scoped API
-    fetch(`/api/checkout/mock/info?payment=${payment}`)
+    apiFetch(`/api/checkout/mock/info?payment=${payment}`)
       .then((r) => r.json())
       .then((json) => {
         if (json.ok) setInfo(json.data);
@@ -50,7 +51,7 @@ export function MockCheckoutClient() {
     if (!info) return;
     setLoading(outcome);
     try {
-      const res = await fetch("/api/checkout/mock", {
+      const res = await apiFetch("/api/checkout/mock", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ paymentId: info.paymentId, outcome }),
@@ -77,11 +78,11 @@ export function MockCheckoutClient() {
           It is <strong>not</strong> bKash or SSLCommerz, and no real money moves. When real gateway credentials and
           agreements are configured (PAYMENT_MODE=live), this mock page is disabled entirely.
         </Alert>
-        <div className="rounded-xl2 border border-slate-200 bg-white shadow-lift">
+        <div className="rounded-xl2 border border-slate-200 bg-surface shadow-lift">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <div className="flex items-center gap-2">
               <Smartphone className="h-5 w-5 text-brand-600" />
-              <h1 className="text-sm font-bold text-navy-900">Mock MFS Checkout</h1>
+              <h1 className="text-sm font-bold text-ink">Mock MFS Checkout</h1>
               <Badge tone="purple">SANDBOX</Badge>
             </div>
             <ShieldCheck className="h-5 w-5 text-emerald-500" />
@@ -101,8 +102,8 @@ export function MockCheckoutClient() {
                 <div className="flex justify-between"><dt className="text-slate-500">Paying as</dt><dd className="font-medium">{info.buyerEmail}</dd></div>
                 <div className="flex justify-between"><dt className="text-slate-500">Purpose</dt><dd className="font-medium">{info.kind.replaceAll("_", " ")}</dd></div>
                 <div className="flex justify-between border-t border-slate-100 pt-2">
-                  <dt className="font-semibold text-navy-900">Amount due</dt>
-                  <dd className="text-lg font-bold text-navy-900">৳{info.amount}</dd>
+                  <dt className="font-semibold text-ink">Amount due</dt>
+                  <dd className="text-lg font-bold text-ink">৳{info.amount}</dd>
                 </div>
               </dl>
               <div className="mt-5 space-y-2">
@@ -141,7 +142,7 @@ export function MockCheckoutClient() {
           </div>
         </div>
         <p className="text-center text-xs text-slate-400">
-          <a href="/dashboard/purchases" className="underline">Back to purchases</a>
+          <a href="/user/dashboard/purchases" className="underline">Back to purchases</a>
         </p>
       </div>
     </div>

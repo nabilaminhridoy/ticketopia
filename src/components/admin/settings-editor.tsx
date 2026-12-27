@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-url";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/client";
@@ -17,7 +18,7 @@ export function SettingsEditor({ settingKey, description, value, updatedAt, upda
     setLoading(true);
     try {
       const parsed = JSON.parse(val);
-      const res = await fetch("/api/admin/settings", {
+      const res = await apiFetch("/api/admin/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ key: settingKey, value: parsed }),
@@ -36,10 +37,10 @@ export function SettingsEditor({ settingKey, description, value, updatedAt, upda
   }
 
   return (
-    <div className="rounded-xl2 border border-slate-200 bg-white shadow-card">
+    <div className="rounded-xl2 border border-slate-200 bg-surface shadow-card">
       <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
         <div>
-          <p className="font-mono text-sm font-bold text-navy-900">{settingKey}</p>
+          <p className="font-mono text-sm font-bold text-ink">{settingKey}</p>
           <p className="text-xs text-slate-400">{description}</p>
         </div>
         <p className="text-[11px] text-slate-400">updated {updatedAt} · by {updatedBy}</p>

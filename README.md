@@ -14,7 +14,7 @@ implemented as a real, auditable policy engine — not a claim.
 
 ```bash
 npm install                 # install dependencies
-npx prisma migrate deploy   # apply migrations (SQLite in this environment)
+npx prisma migrate deploy   # apply migrations (needs PostgreSQL, see DATABASE_URL)
 npm run db:seed             # seed demo data (dev/demo only, clearly labelled in UI)
 npm run dev                 # Next.js dev server on 0.0.0.0:3000
 npm run worker              # background job worker (second terminal / process)
@@ -163,13 +163,12 @@ categories, contact messages, research scenario/experiment/result.
 
 - **Money is `Decimal` everywhere** (Prisma Decimal / decimal.js) — no floats.
 - Timestamps stored in UTC; display localized.
-- Statuses are constrained strings (SQLite has no Prisma enums); the state machine is enforced in code.
+- Statuses are constrained strings (not Prisma enums); the state machine is enforced in code.
 - Indexes on all hot query paths; unique constraints for idempotency keys and codes.
 
 ### Documented deviations (this environment)
 | Spec | This build | Why |
 | --- | --- | --- |
-| PostgreSQL | SQLite file DB (`db/custom.db`) | No Postgres server in sandbox; schema is portable — swap `provider` to `postgresql` in production. |
 | Redis + BullMQ | DB-backed `Job` table + worker process (`npm run worker`) | No Redis available; same idempotency/retry/audit semantics, transport swap only. |
 | S3-compatible storage | Private filesystem + HMAC-signed, 5-min download URLs | S3 adapter slot exists in `storage.ts`; keys/validation identical. |
 | Real provider integrations | Clearly labelled `SimulatedProvider` (deterministic, fault-injectable) | No signed provider agreements or credentials exist; the adapter interface + registry are production-ready, and REAL adapters throw rather than fake success. |
@@ -181,7 +180,7 @@ categories, contact messages, research scenario/experiment/result.
 
 Copy `.env.example` → `.env` and fill in. Highlights:
 
-- `DATABASE_URL` — SQLite file (sandbox) or PostgreSQL URL (production).
+- `DATABASE_URL` — PostgreSQL connection URL.
 - `SESSION_SECRET` — HMAC secret for signed URLs/webhooks (change in production).
 - `PAYMENT_MODE=sandbox|live` — `live` **disables the mock checkout entirely**.
 - `NOTIFY_EMAIL_MODE` / `NOTIFY_SMS_MODE` / `NOTIFY_PUSH_MODE` — `simulated` or real provider mode.

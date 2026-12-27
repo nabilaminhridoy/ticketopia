@@ -1,12 +1,12 @@
 import "server-only";
 import { hash, verify } from "@node-rs/argon2";
-import { createHash, randomBytes, timingSafeEqual, createHmac } from "crypto";
-import { cookies } from "next/headers";
+import { createHash, randomBytes, randomInt, timingSafeEqual, createHmac } from "crypto";
+import { cookies, headers } from "next/headers";
 import { prisma } from "@/lib/db";
 import type { Role } from "@/lib/enums";
 
 const ARGON_OPTS = { memoryCost: 19456, timeCost: 2, parallelism: 1 } as const;
-const SESSION_COOKIE = "tp_session";
+const COOKIES = { user: "tp_session", admin: "tp_admin_session" } as const;
 const SESSION_TTL_MS = 7 * 24 * 3600 * 1000;
 
 export function sha256(input: string): string {
@@ -30,7 +30,7 @@ export async function verifyPassword(plain: string, hashStr: string): Promise<bo
 }
 
 export function generateOtp(): string {
-  return String(100000 + Math.floor(Math.random() * 900000));
+  return String(randomInt(100000, 1000000));
 }
 
 export function randomToken(bytes = 32): string {
@@ -45,6 +45,34 @@ export function constantTimeEquals(a: string, b: string): boolean {
 }
 
 // ── Sessions ──
+
+export function cookieOptions() {
+  return {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    // ".ticketopia.com" in production, so the site and the API subdomain share cookies
+    domain: process.env.COOKIE_DOMAIN || undefined,
+  };
+}
+
+/** Which site is asking. The API host relies on Origin/Referer; "any" means neither was sent. */
+export async function requestContext(): Promise<"user" | "admin" | "any"> {
+  const h = await headers();
+  let host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
+  if (host.startsWith("api.")) {
+    const from = h.get("origin") ?? h.get("referer");
+    if (!from || !URL.canParse(from)) return "any";
+    host = new URL(from).host;
+  }
+  return host.startsWith("admin.") ? "admin" : "user";
+}
+
+async function sessionCookieNames(): Promise<string[]> {
+  const ctx = await requestContext();
+  return ctx === "any" ? [COOKIES.admin, COOKIES.user] : [COOKIES[ctx]];
+}
 
 export type SessionUser = {
   id: string;
@@ -69,28 +97,24 @@ export async function createSession(userId: string, ip?: string, userAgent?: str
     },
   });
   const store = await cookies();
-  store.set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    expires: new Date(Date.now() + SESSION_TTL_MS),
-  });
+  const name = (await requestContext()) === "admin" ? COOKIES.admin : COOKIES.user;
+  store.set(name, token, { ...cookieOptions(), expires: new Date(Date.now() + SESSION_TTL_MS) });
   return res.id;
 }
 
 export async function destroySession(): Promise<void> {
   const store = await cookies();
-  const token = store.get(SESSION_COOKIE)?.value;
-  if (token) {
+  for (const name of await sessionCookieNames()) {
+    const token = store.get(name)?.value;
+    if (!token) continue;
     await prisma.session.deleteMany({ where: { tokenHash: sha256(token) } });
+    store.set(name, "", { ...cookieOptions(), maxAge: 0 });
   }
-  store.delete(SESSION_COOKIE);
 }
 
 export async function getSessionUser(): Promise<SessionUser | null> {
   const store = await cookies();
-  const token = store.get(SESSION_COOKIE)?.value;
+  const token = (await sessionCookieNames()).map((n) => store.get(n)?.value).find(Boolean);
   if (!token) return null;
   const session = await prisma.session.findUnique({
     where: { tokenHash: sha256(token) },

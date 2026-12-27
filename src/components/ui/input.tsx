@@ -7,7 +7,7 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
       ref={ref}
       type={type}
       className={cn(
-        "flex h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm transition-colors",
+        "flex h-10 w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm transition-colors",
         "focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100",
         "disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400",
         className
@@ -23,7 +23,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTML
     <textarea
       ref={ref}
       className={cn(
-        "flex min-h-[90px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm",
+        "flex min-h-[90px] w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm",
         "focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100",
         "disabled:cursor-not-allowed disabled:bg-slate-100",
         className
@@ -39,7 +39,7 @@ export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttrib
     <select
       ref={ref}
       className={cn(
-        "flex h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm",
+        "flex h-10 w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-900 shadow-sm",
         "focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100",
         "disabled:cursor-not-allowed disabled:bg-slate-100",
         className

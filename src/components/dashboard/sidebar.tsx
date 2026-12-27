@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-url";
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -9,15 +10,15 @@ import {
 } from "lucide-react";
 
 const LINKS = [
-  { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-  { href: "/dashboard/purchases", label: "My purchases", icon: ShoppingBag },
-  { href: "/dashboard/seller", label: "Seller hub", icon: PackagePlus },
-  { href: "/dashboard/seller/tickets", label: "My tickets", icon: Ticket },
-  { href: "/dashboard/seller/listings", label: "My listings", icon: ListPlus },
-  { href: "/dashboard/seller/payouts", label: "Payouts", icon: Banknote },
-  { href: "/dashboard/refunds", label: "Refunds", icon: RotateCcw },
-  { href: "/dashboard/notifications", label: "Notifications", icon: Bell },
-  { href: "/dashboard/profile", label: "Profile & security", icon: UserRound },
+  { href: "/user/dashboard", label: "Overview", icon: LayoutDashboard },
+  { href: "/user/dashboard/purchases", label: "My purchases", icon: ShoppingBag },
+  { href: "/user/dashboard/seller", label: "Seller hub", icon: PackagePlus },
+  { href: "/user/dashboard/seller/tickets", label: "My tickets", icon: Ticket },
+  { href: "/user/dashboard/seller/listings", label: "My listings", icon: ListPlus },
+  { href: "/user/dashboard/seller/payouts", label: "Payouts", icon: Banknote },
+  { href: "/user/dashboard/refunds", label: "Refunds", icon: RotateCcw },
+  { href: "/user/dashboard/notifications", label: "Notifications", icon: Bell },
+  { href: "/user/dashboard/profile", label: "Profile & security", icon: UserRound },
 ];
 
 export function DashboardSidebar({ userName, isAdmin, unread }: { userName: string; isAdmin: boolean; unread: number }) {
@@ -25,21 +26,21 @@ export function DashboardSidebar({ userName, isAdmin, unread }: { userName: stri
   const router = useRouter();
 
   async function logout() {
-    await fetch("/api/auth/logout", { method: "POST" });
+    await apiFetch("/api/auth/logout", { method: "POST" });
     router.push("/");
     router.refresh();
   }
 
   return (
-    <aside className="hidden w-60 shrink-0 border-r border-slate-200 bg-white lg:block">
+    <aside className="hidden w-60 shrink-0 border-r border-slate-200 bg-surface lg:block">
       <div className="sticky top-16 flex h-[calc(100vh-4rem)] flex-col p-4">
-        <div className="mb-4 rounded-xl2 bg-navy-900 px-4 py-3">
+        <div className="mb-4 rounded-xl2 bg-surface px-4 py-3">
           <p className="text-xs text-slate-400">Signed in as</p>
-          <p className="truncate text-sm font-semibold text-white">{userName}</p>
+          <p className="truncate text-sm font-semibold text-ink">{userName}</p>
         </div>
         <nav className="flex-1 space-y-1" aria-label="Dashboard navigation">
           {LINKS.map((l) => {
-            const active = pathname === l.href || (l.href !== "/dashboard" && pathname.startsWith(`${l.href}/`));
+            const active = pathname === l.href || (l.href !== "/user/dashboard" && pathname.startsWith(`${l.href}/`));
             return (
               <Link
                 key={l.href}
@@ -51,14 +52,14 @@ export function DashboardSidebar({ userName, isAdmin, unread }: { userName: stri
               >
                 <l.icon className="h-4 w-4" />
                 {l.label}
-                {l.href === "/dashboard/notifications" && unread > 0 && (
-                  <span className="ml-auto rounded-full bg-cyanx-500 px-1.5 py-0.5 text-[10px] font-bold text-navy-900">{unread}</span>
+                {l.href === "/user/dashboard/notifications" && unread > 0 && (
+                  <span className="ml-auto rounded-full bg-accent-500 px-1.5 py-0.5 text-[10px] font-bold text-white">{unread}</span>
                 )}
               </Link>
             );
           })}
           {isAdmin && (
-            <Link href="/admin" className="flex items-center gap-2.5 rounded-lg bg-navy-900 px-3 py-2 text-sm font-medium text-cyanx-500">
+            <Link href="/admin" className="flex items-center gap-2.5 rounded-lg bg-surface px-3 py-2 text-sm font-medium text-accent-500">
               <ShieldCheck className="h-4 w-4" /> Admin panel
             </Link>
           )}
