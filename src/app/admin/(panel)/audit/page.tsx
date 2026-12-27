@@ -4,7 +4,7 @@ import { formatDateTime } from "@/lib/utils";
 import { Badge } from "@/components/ui/primitives";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Audit Log" };
+export const metadata = { title: "Audit" };
 
 export default async function AdminAuditPage() {
   await requireAdmin();
@@ -15,7 +15,7 @@ export default async function AdminAuditPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-ink">Audit log</h1>
+        <h1 className="text-xl font-bold text-ink">Audit</h1>
         <p className="mt-1 text-sm text-slate-500">
           Append-only record of administrative and security-relevant actions: actor, role, target, IP and metadata.
         </p>

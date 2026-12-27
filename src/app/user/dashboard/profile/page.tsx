@@ -5,7 +5,7 @@ import { StatusBadge, Badge } from "@/components/ui/primitives";
 import { ProfileVerification, ProfileForm } from "@/components/dashboard/profile-client";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Profile & Security" };
+export const metadata = { title: "Profile" };
 
 export default async function ProfilePage() {
   const user = await requireUser();
@@ -18,7 +18,7 @@ export default async function ProfilePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-ink">Profile & security</h1>
+        <h1 className="text-xl font-bold text-ink">Profile</h1>
         <p className="mt-1 text-sm text-slate-500">Account details, email/phone verification and session management.</p>
       </div>
 

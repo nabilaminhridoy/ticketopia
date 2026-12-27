@@ -2,13 +2,13 @@ import { PageShell, Section, P } from "@/components/market/page-shell";
 import { ContactForm } from "@/components/market/contact-form";
 import { Mail, MessageSquare, MapPin } from "lucide-react";
 
-export const metadata = { title: "Contact" };
+export const metadata = { title: "Contact Us" };
 
 export default function ContactPage() {
   return (
     <PageShell
       badge="Support"
-      title="Contact Ticketopia"
+      title="Contact Us"
       lead="Questions about a transaction, verification decision, payout or dispute? Send us the details and we will trace it in the audit trail."
     >
       <div className="grid gap-8 md:grid-cols-[1.3fr_1fr]">

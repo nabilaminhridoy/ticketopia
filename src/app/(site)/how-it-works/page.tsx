@@ -6,7 +6,7 @@ export default function HowItWorksPage() {
   return (
     <PageShell
       badge="Process"
-      title="How Ticketopia works"
+      title="How It Works"
       lead="Ticketopia is an authorized secondary ticket resale marketplace — not a primary booking platform. Tickets only reach the marketplace after the provider authorizes resale and the individual ticket proves eligible."
     >
       <Section title="1. Every listing starts with provider authorization">

@@ -25,7 +25,7 @@ export default async function SellerPayoutsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-ink">Seller payouts</h1>
+        <h1 className="text-xl font-bold text-ink">Payouts</h1>
         <p className="mt-1 text-sm text-slate-500">
           Payouts unlock after transaction completion rules pass and stay on hold during disputes. Disbursement uses a
           clearly labelled simulated payout provider until a real bKash/bank integration is approved.

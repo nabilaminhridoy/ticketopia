@@ -25,8 +25,8 @@ export async function POST(req: Request) {
     }
     const purpose = verify ? (channel === "SMS" ? "VERIFY_PHONE" : "VERIFY_EMAIL") : challenge!.purpose;
     if (purpose !== "LOGIN" && (purpose === "VERIFY_PHONE") !== (channel === "SMS")) throw new BusinessError("Wrong channel for this code");
-    await sendOtp(user, purpose, channel);
-    return ok({ sent: true });
+    const code = await sendOtp(user, purpose, channel);
+    return ok({ sent: true, demoCode: code });
   });
 }
 

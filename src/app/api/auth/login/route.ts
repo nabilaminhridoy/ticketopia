@@ -25,11 +25,11 @@ export async function POST(req: Request) {
     if (user.status !== "ACTIVE") throw new BusinessError("Account suspended. Contact support.", { status: 403 });
 
     const isAdmin = user.role === "ADMIN" || user.role === "SUPER_ADMIN";
-    if ((await requestContext()) === "admin" && !isAdmin) throw new BusinessError("Invalid email or password", { status: 401 });
+    if (((await requestContext()) === "admin") !== isAdmin) throw new BusinessError("Invalid email or password", { status: 401 });
 
     // No session yet: every login needs a one-time code
-    await sendOtp(user, "LOGIN", "EMAIL");
-    return ok({ otpRequired: true });
+    const code = await sendOtp(user, "LOGIN", "EMAIL");
+    return ok({ otpRequired: true, demoCode: code });
   });
 }
 

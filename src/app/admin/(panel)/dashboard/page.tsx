@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Admin Dashboard" };
+export const metadata = { title: "Dashboard" };
 
 export default async function AdminDashboardPage() {
   const [
@@ -38,7 +38,7 @@ export default async function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-ink">Admin dashboard</h1>
+        <h1 className="text-xl font-bold text-ink">Dashboard</h1>
         <p className="mt-1 text-sm text-slate-500">All statistics are computed live from the database — no static numbers.</p>
       </div>
 

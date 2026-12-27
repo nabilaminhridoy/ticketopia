@@ -7,11 +7,11 @@ import { MobileNav } from "./mobile-nav";
 
 export const NAV_LINKS = [
   { href: "/browse-tickets", label: "Browse Tickets" },
-  { href: "/sell-tickets", label: "Sell" },
+  { href: "/sell-tickets", label: "Sell Tickets" },
   { href: "/how-it-works", label: "How It Works" },
-  { href: "/verification-process", label: "Verification" },
-  { href: "/safety-and-trust", label: "Safety" },
-  { href: "/payment-policy", label: "Pricing" },
+  { href: "/verification-process", label: "Verification Process" },
+  { href: "/safety-and-trust", label: "Safety and Trust" },
+  { href: "/payment-policy", label: "Payment Policy" },
 ];
 
 export async function SiteHeader() {
@@ -55,11 +55,6 @@ export async function SiteHeader() {
                 <LayoutDashboard className="h-4 w-4" />
                 Dashboard
               </Link>
-              {(user.role === "ADMIN" || user.role === "SUPER_ADMIN") && (
-                <Link href="/admin" className="hidden rounded-lg bg-slate-100 px-3 py-2 text-sm font-medium text-accent-500 hover:bg-slate-100 sm:block">
-                  Admin
-                </Link>
-              )}
               <MobileNav userName={user.name} />
             </>
           ) : (

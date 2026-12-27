@@ -5,7 +5,7 @@ export const metadata = { title: "Cookies Policy" };
 
 export default function Page() {
   return (
-    <PageShell badge="Cookies Policy" title="Cookies Policy" lead="How Ticketopia uses cookies.">
+    <PageShell title="Cookies Policy" lead="How Ticketopia uses cookies.">
       <Section title="What to know">
         <ul className="list-disc space-y-2 pl-5">
         <li>We set a session cookie to keep you signed in.</li>

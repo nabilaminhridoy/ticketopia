@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ToastProvider } from "@/components/ui/client";
 import { themeScript } from "@/components/ui/theme-toggle";
+import "@fontsource-variable/inter";
 import "./globals.css";
 
 export const metadata: Metadata = {

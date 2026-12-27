@@ -32,6 +32,8 @@ function LoginForm() {
         setLoading(false);
         return;
       }
+      if (json.data?.demoCode) sessionStorage.setItem("tp-demo-otp", json.data.demoCode);
+      else sessionStorage.removeItem("tp-demo-otp");
       router.push(`/user/verify-otp?next=${encodeURIComponent(next)}`);
       router.refresh();
     } catch {
@@ -42,7 +44,7 @@ function LoginForm() {
 
   return (
     <div className="rounded-xl2 border border-slate-200 bg-surface p-7 shadow-lift backdrop-blur">
-      <h1 className="text-xl font-bold text-ink">Welcome back</h1>
+      <h1 className="text-xl font-bold text-ink">Login</h1>
       <p className="mt-1 text-sm text-slate-400">Log in to buy tickets or manage your listings.</p>
       {error && <Alert tone="red" className="mt-4">{error}</Alert>}
       <form onSubmit={onSubmit} className="mt-5 space-y-4">
@@ -67,7 +69,6 @@ function LoginForm() {
           <p className="font-semibold text-slate-600"><MailCheck className="mr-1 inline h-3.5 w-3.5" />Demo accounts (seed data):</p>
           <p className="mt-1">buyer@ticketopia.dev / Buyer#Pass1</p>
           <p>seller@ticketopia.dev / Seller#Pass1 (KYC approved)</p>
-          <p>admin@ticketopia.dev / Admin#Pass1</p>
         </div>
       )}
     </div>

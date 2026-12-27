@@ -1,13 +1,13 @@
 import { PageShell, Section, P, LI } from "@/components/market/page-shell";
 import { Target, ShieldCheck, Compass, Database } from "lucide-react";
 
-export const metadata = { title: "About" };
+export const metadata = { title: "About Us" };
 
 export default function AboutPage() {
   return (
     <PageShell
       badge="About"
-      title="About Ticketopia"
+      title="About Us"
       lead="Ticketopia is building the missing trust layer for ticket resale in Bangladesh: an authorized marketplace where providers decide what may be resold, and every decision is verifiable."
     >
       <Section title="Why we exist">

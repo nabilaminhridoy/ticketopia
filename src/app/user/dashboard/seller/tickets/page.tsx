@@ -6,7 +6,7 @@ import { TicketSubmitForm, type CategoryDef, type ProviderDef } from "@/componen
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "My Tickets" };
+export const metadata = { title: "Tickets" };
 
 export default async function SellerTicketsPage() {
   const user = await requireUser();
@@ -14,7 +14,7 @@ export default async function SellerTicketsPage() {
   if (!profile || profile.status !== "APPROVED") {
     return (
       <div className="space-y-4">
-        <h1 className="text-xl font-bold text-ink">My tickets</h1>
+        <h1 className="text-xl font-bold text-ink">Tickets</h1>
         <Alert tone="amber" title="Seller verification required">
           Ticket submission unlocks once your identity verification is approved.{" "}
           <Link href="/user/dashboard/seller" className="font-semibold underline">Go to seller hub</Link>
@@ -55,7 +55,7 @@ export default async function SellerTicketsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-ink">My tickets</h1>
+        <h1 className="text-xl font-bold text-ink">Tickets</h1>
         <p className="mt-1 text-sm text-slate-500">Submit tickets for verification. Only VERIFIED + ELIGIBLE tickets can be listed.</p>
       </div>
 

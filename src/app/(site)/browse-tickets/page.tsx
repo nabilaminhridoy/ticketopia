@@ -42,7 +42,7 @@ export default async function TicketsPage({ searchParams }: Props) {
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-ink">Browse tickets</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-ink">Browse Tickets</h1>
           <p className="mt-1 text-sm text-slate-500">{total} live listing{total === 1 ? "" : "s"} · all cleared by two-level authorization</p>
         </div>
         <form className="flex flex-wrap items-center gap-2" action="/browse-tickets">

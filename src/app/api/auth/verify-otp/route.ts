@@ -17,7 +17,7 @@ export async function POST(req: Request) {
     const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
     if (user.status !== "ACTIVE") throw new BusinessError("Account suspended", { status: 403 });
     const isAdmin = user.role === "ADMIN" || user.role === "SUPER_ADMIN";
-    if ((await requestContext()) === "admin" && !isAdmin) throw new BusinessError("Not allowed", { status: 403 });
+    if (purpose === "LOGIN" && ((await requestContext()) === "admin") !== isAdmin) throw new BusinessError("Not allowed", { status: 403 });
 
     await prisma.user.update({ where: { id: userId }, data: channel === "SMS" ? { phoneVerifiedAt: new Date() } : { emailVerifiedAt: new Date() } });
 

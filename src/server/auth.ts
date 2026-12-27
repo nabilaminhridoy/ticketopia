@@ -127,6 +127,10 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   }
   const u = session.user;
   if (u.status !== "ACTIVE") return null;
+  // Admin accounts exist only on the admin panel, buyer and seller accounts only on the main site
+  const context = await requestContext();
+  const isAdmin = u.role === "ADMIN" || u.role === "SUPER_ADMIN";
+  if (context !== "any" && (context === "admin") !== isAdmin) return null;
   return {
     id: u.id,
     email: u.email,

@@ -35,7 +35,9 @@ Run `npm run worker` in a second terminal for payment timeouts and auto-completi
 - Admin: `http://admin.localhost:3000/login`
 - Health: `/api/health` · API description: `/api/openapi`
 
-**Login codes:** delivery is simulated, so verification codes are printed in the server log.
+**Login codes:** delivery is simulated. Demo accounts see their code on the Verify OTP page (in production only with `SHOW_DEMO_OTP=true`); other accounts’ codes are printed in the server log.
+
+Admin accounts sign in only on the admin subdomain, and buyer and seller accounts only on the main site.
 
 ### Demo accounts (development only)
 
@@ -48,7 +50,7 @@ Run `npm run worker` in a second terminal for payment timeouts and auto-completi
 | Buyer | `buyer@ticketopia.dev` | `Buyer#Pass1` |
 | Buyer | `buyer2@ticketopia.dev` | `Buyer#Pass1` |
 
-These passwords are public. Never use them on a deployed site.
+Admin accounts use the admin login page. These passwords are public. Never use them on a deployed site.
 
 ### Supabase
 

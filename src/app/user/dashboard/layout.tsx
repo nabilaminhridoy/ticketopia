@@ -27,7 +27,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </div>
       </div>
       <div className="mx-auto flex w-full max-w-7xl flex-1">
-        <DashboardSidebar userName={user.name} isAdmin={user.role === "ADMIN" || user.role === "SUPER_ADMIN"} unread={unread} />
+        <DashboardSidebar userName={user.name} unread={unread} />
         <div className="min-w-0 flex-1 border-l border-slate-100 lg:border-l-0">
           {/* mobile nav strip */}
           <div className="tp-scrollbar flex gap-2 overflow-x-auto border-b border-slate-200 bg-surface px-4 py-2.5 lg:hidden">

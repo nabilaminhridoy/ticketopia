@@ -5,7 +5,7 @@ import { StatusBadge, EmptyState, Badge } from "@/components/ui/primitives";
 import { FinanceActions } from "@/components/admin/finance-actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Refund Management" };
+export const metadata = { title: "Refunds" };
 
 export default async function AdminRefundsPage() {
   await requireAdmin();
@@ -21,7 +21,7 @@ export default async function AdminRefundsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-ink">Refund management</h1>
+        <h1 className="text-xl font-bold text-ink">Refunds</h1>
         <p className="mt-1 text-sm text-slate-500">
           Approval → processing → processed. Refunds execute through the original payment route with idempotency keys;
           duplicate execution is blocked. Platform fee is ordinarily non-refundable (waive explicitly for

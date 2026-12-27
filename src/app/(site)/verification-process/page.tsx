@@ -1,7 +1,7 @@
 import { PageShell, Section, P, LI } from "@/components/market/page-shell";
 import { Badge } from "@/components/ui/primitives";
 
-export const metadata = { title: "Verification Engine" };
+export const metadata = { title: "Verification Process" };
 
 const STATUS_GROUPS = [
   {
@@ -44,7 +44,7 @@ export default function VerificationPage() {
   return (
     <PageShell
       badge="Core research feature"
-      title="The two-level verification engine"
+      title="Verification Process"
       lead="Ticketopia's central research contribution is an evidence-aware, two-level authorization model for second-hand tickets. Both levels must pass — and every decision records its rule, evidence, provenance and policy version."
     >
       <Section title="Level 1 — Platform authorization">

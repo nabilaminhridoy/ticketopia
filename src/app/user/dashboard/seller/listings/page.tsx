@@ -7,7 +7,7 @@ import { ActionDialog } from "@/components/dashboard/action-dialog";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "My Listings" };
+export const metadata = { title: "Listings" };
 
 export default async function SellerListingsPage() {
   const user = await requireUser();
@@ -29,7 +29,7 @@ export default async function SellerListingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-ink">My listings</h1>
+        <h1 className="text-xl font-bold text-ink">Listings</h1>
         <p className="mt-1 text-sm text-slate-500">Listings go live after admin moderation. Resale price is capped at the verified official price.</p>
       </div>
 

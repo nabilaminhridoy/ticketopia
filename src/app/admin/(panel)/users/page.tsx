@@ -6,7 +6,7 @@ import { UserActions } from "@/components/admin/user-actions";
 import { SignOutUsers } from "@/components/admin/user-actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "User Management" };
+export const metadata = { title: "Users" };
 
 export default async function AdminUsersPage() {
   await requireAdmin();
@@ -22,7 +22,7 @@ export default async function AdminUsersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-ink">User management</h1>
+        <h1 className="text-xl font-bold text-ink">Users</h1>
         <p className="mt-1 text-sm text-slate-500">
           Suspend/activate accounts; role changes are super-admin only. Suspension deletes active sessions immediately.
         </p>

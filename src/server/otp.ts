@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { prisma } from "@/lib/db";
 import { BusinessError, rateLimit } from "@/server/api";
 import { sha256, hmacSign, constantTimeEquals, cookieOptions } from "@/server/auth";
+import { demoCode } from "@/server/demo";
 import { sessionSecret } from "@/server/secret";
 
 export type OtpPurpose = "LOGIN" | "VERIFY_EMAIL" | "VERIFY_PHONE";
@@ -27,6 +28,7 @@ export async function sendOtp(user: { id: string; email: string; phone: string |
 
   const body = `${user.id}.${purpose}.${Date.now() + TTL_MS}`;
   (await cookies()).set(CHALLENGE, `${body}.${hmacSign(body, sessionSecret())}`, { ...cookieOptions(), maxAge: TTL_MS / 1000 });
+  return demoCode(user.email, code);
 }
 
 export async function readChallenge(): Promise<{ userId: string; purpose: OtpPurpose } | null> {

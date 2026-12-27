@@ -52,7 +52,7 @@ function ResetPasswordForm() {
 
   return (
     <div className="rounded-xl2 border border-slate-200 bg-surface p-7 shadow-lift backdrop-blur">
-      <h1 className="text-xl font-bold text-ink">Reset your password</h1>
+      <h1 className="text-xl font-bold text-ink">Reset Password</h1>
       <p className="mt-1 text-sm text-slate-400">
         {stage === "request"
           ? "Enter your account email — we will send a 6-digit reset code (simulated email mode writes it to the server log)."

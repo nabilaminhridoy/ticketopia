@@ -22,7 +22,7 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-ink">Welcome back, {user.name.split(" ")[0]}</h1>
+        <h1 className="text-xl font-bold text-ink">Dashboard</h1>
         <p className="mt-1 text-sm text-slate-500">Your purchases, sales and account status at a glance.</p>
       </div>
 

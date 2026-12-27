@@ -8,7 +8,7 @@ import Link from "next/link";
 import { ShieldCheck, PackagePlus, ListPlus, Banknote } from "lucide-react";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Seller Hub" };
+export const metadata = { title: "Seller" };
 
 export default async function SellerHubPage() {
   const user = await requireUser();
@@ -23,7 +23,7 @@ export default async function SellerHubPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-ink">Seller hub</h1>
+        <h1 className="text-xl font-bold text-ink">Seller</h1>
         <p className="mt-1 text-sm text-slate-500">Identity verification, ticket submission, listings and payouts.</p>
       </div>
 

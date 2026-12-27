@@ -5,7 +5,7 @@ import { StatusBadge, EmptyState, Badge } from "@/components/ui/primitives";
 import { DisputeActions } from "@/components/admin/dispute-actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Dispute Management" };
+export const metadata = { title: "Disputes" };
 
 export default async function AdminDisputesPage() {
   await requireAdmin();
@@ -30,7 +30,7 @@ export default async function AdminDisputesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-ink">Dispute management</h1>
+        <h1 className="text-xl font-bold text-ink">Disputes</h1>
         <p className="mt-1 text-sm text-slate-500">
           Open disputes hold seller payouts immediately. Resolutions: buyer (refund path), seller (completion path) or
           rejected (grace resumes).

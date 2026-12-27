@@ -5,7 +5,7 @@ export const metadata = { title: "Support" };
 
 export default function Page() {
   return (
-    <PageShell badge="Support" title="Support" lead="Find help or reach the team.">
+    <PageShell title="Support" lead="Find help or reach the team.">
       <Section title="What to know">
         <ul className="list-disc space-y-2 pl-5">
         <li>Common questions: <Link href="/faqs" className="text-brand-600 underline">FAQs</Link>.</li>

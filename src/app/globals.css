@@ -12,7 +12,7 @@
   --color-slate-400: #86868b; --color-slate-500: #6e6e73; --color-slate-600: #56565b; --color-slate-700: #424245;
   --color-slate-800: #2c2c2e; --color-slate-900: #1d1d1f;
   --color-canvas: #ffffff; --color-surface: #ffffff; --color-ink: #1d1d1f;
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable", "Segoe UI", Inter, Roboto, "Noto Sans Bengali", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter Variable", "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04);
   --shadow-lift: 0 12px 32px -12px rgb(0 0 0 / 0.18);
   --radius-lg: 0.75rem; --radius-xl: 1rem; --radius-xl2: 1.25rem;

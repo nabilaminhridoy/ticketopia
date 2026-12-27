@@ -1,6 +1,6 @@
 import { PageShell, Section, P, LI, CTALink } from "@/components/market/page-shell";
 
-export const metadata = { title: "Fees & Pricing" };
+export const metadata = { title: "Payment Policy" };
 
 function priceTable() {
   const rows = [500, 1000, 1200, 2000, 5000].map((p) => {
@@ -15,7 +15,7 @@ export default function PricingPage() {
   return (
     <PageShell
       badge="Transparent fees"
-      title="One fee, shown before you pay"
+      title="Payment Policy"
       lead="Sellers list for free. Buyers pay the resale price plus a platform fee: F = max(৳20, 2% × P). No hidden charges, no commissions on hardcopy cash settlements."
     >
       <Section title="Fee examples">

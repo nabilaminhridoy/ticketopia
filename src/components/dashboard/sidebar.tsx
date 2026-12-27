@@ -6,22 +6,22 @@ import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import {
   LayoutDashboard, ShoppingBag, PackagePlus, ListPlus, Banknote,
-  Bell, UserRound, LogOut, ShieldCheck, RotateCcw, Ticket,
+  Bell, UserRound, LogOut, RotateCcw, Ticket,
 } from "lucide-react";
 
 const LINKS = [
-  { href: "/user/dashboard", label: "Overview", icon: LayoutDashboard },
-  { href: "/user/dashboard/purchases", label: "My purchases", icon: ShoppingBag },
-  { href: "/user/dashboard/seller", label: "Seller hub", icon: PackagePlus },
-  { href: "/user/dashboard/seller/tickets", label: "My tickets", icon: Ticket },
-  { href: "/user/dashboard/seller/listings", label: "My listings", icon: ListPlus },
+  { href: "/user/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/user/dashboard/purchases", label: "Purchases", icon: ShoppingBag },
+  { href: "/user/dashboard/seller", label: "Seller", icon: PackagePlus },
+  { href: "/user/dashboard/seller/tickets", label: "Tickets", icon: Ticket },
+  { href: "/user/dashboard/seller/listings", label: "Listings", icon: ListPlus },
   { href: "/user/dashboard/seller/payouts", label: "Payouts", icon: Banknote },
   { href: "/user/dashboard/refunds", label: "Refunds", icon: RotateCcw },
   { href: "/user/dashboard/notifications", label: "Notifications", icon: Bell },
-  { href: "/user/dashboard/profile", label: "Profile & security", icon: UserRound },
+  { href: "/user/dashboard/profile", label: "Profile", icon: UserRound },
 ];
 
-export function DashboardSidebar({ userName, isAdmin, unread }: { userName: string; isAdmin: boolean; unread: number }) {
+export function DashboardSidebar({ userName, unread }: { userName: string; unread: number }) {
   const pathname = usePathname();
   const router = useRouter();
 
@@ -58,11 +58,6 @@ export function DashboardSidebar({ userName, isAdmin, unread }: { userName: stri
               </Link>
             );
           })}
-          {isAdmin && (
-            <Link href="/admin" className="flex items-center gap-2.5 rounded-lg bg-surface px-3 py-2 text-sm font-medium text-accent-500">
-              <ShieldCheck className="h-4 w-4" /> Admin panel
-            </Link>
-          )}
         </nav>
         <button onClick={logout} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-red-500 hover:bg-red-50">
           <LogOut className="h-4 w-4" /> Log out

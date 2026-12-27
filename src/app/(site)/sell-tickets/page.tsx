@@ -7,7 +7,7 @@ export default function SellPage() {
   return (
     <PageShell
       badge="For sellers"
-      title="Sell your ticket safely"
+      title="Sell Tickets"
       lead="Listing is free. Buyers pay the platform fee. Your ticket is checked against the provider's resale policy before it ever becomes purchasable — if resale is not authorized, we will tell you exactly why."
     >
       <Section title="What you can sell">

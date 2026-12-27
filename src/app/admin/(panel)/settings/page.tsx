@@ -5,7 +5,7 @@ import { Alert } from "@/components/ui/primitives";
 import { SettingsEditor } from "@/components/admin/settings-editor";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "System Settings" };
+export const metadata = { title: "Settings" };
 
 export default async function AdminSettingsPage() {
   await requireAdmin();
@@ -14,7 +14,7 @@ export default async function AdminSettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-ink">System settings</h1>
+        <h1 className="text-xl font-bold text-ink">Settings</h1>
         <p className="mt-1 text-sm text-slate-500">
           Server-side configuration. Every change is validated and audited. Fee policy drives all financial calculations.
         </p>

@@ -12,18 +12,18 @@ import {
 const LINKS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/users", label: "Users", icon: Users },
-  { href: "/kyc", label: "KYC review", icon: IdCard },
-  { href: "/verification", label: "Ticket verification", icon: ScanSearch },
-  { href: "/providers", label: "Providers & authorization", icon: Building2 },
-  { href: "/listings", label: "Listing moderation", icon: ListChecks },
+  { href: "/kyc", label: "KYC", icon: IdCard },
+  { href: "/verification", label: "Verification", icon: ScanSearch },
+  { href: "/providers", label: "Providers", icon: Building2 },
+  { href: "/listings", label: "Listings", icon: ListChecks },
   { href: "/transactions", label: "Transactions", icon: ArrowLeftRight },
   { href: "/refunds", label: "Refunds", icon: RotateCcw },
   { href: "/payouts", label: "Payouts", icon: Banknote },
   { href: "/disputes", label: "Disputes", icon: Scale },
-  { href: "/notifications", label: "Notifications & support", icon: Bell },
-  { href: "/audit", label: "Audit log", icon: ScrollText },
-  { href: "/settings", label: "System settings", icon: Settings },
-  { href: "/research", label: "Research Lab", icon: FlaskConical },
+  { href: "/notifications", label: "Notifications", icon: Bell },
+  { href: "/audit", label: "Audit", icon: ScrollText },
+  { href: "/settings", label: "Settings", icon: Settings },
+  { href: "/research", label: "Research", icon: FlaskConical },
 ];
 
 export function AdminSidebar({ userName, role }: { userName: string; role: string }) {

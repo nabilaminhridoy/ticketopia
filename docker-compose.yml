@@ -12,6 +12,7 @@ x-app: &app
     SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET}
     APP_URL: ${APP_URL:-http://localhost:3000}
     COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
+    SHOW_DEMO_OTP: ${SHOW_DEMO_OTP:-false}
     PAYMENT_MODE: sandbox
     NOTIFY_EMAIL_MODE: simulated
     NOTIFY_SMS_MODE: simulated

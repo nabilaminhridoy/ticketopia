@@ -7,7 +7,7 @@ import { ActionButton } from "@/components/dashboard/action-button";
 import { signFileToken } from "@/server/storage";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "KYC Review" };
+export const metadata = { title: "KYC" };
 
 export default async function AdminKycPage() {
   await requireAdmin();
@@ -21,7 +21,7 @@ export default async function AdminKycPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-ink">KYC management</h1>
+        <h1 className="text-xl font-bold text-ink">KYC</h1>
         <p className="mt-1 text-sm text-slate-500">
           Seller identity reviews. Documents are stored privately; previews use short-lived signed links. Every decision
           is audited.

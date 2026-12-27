@@ -1,13 +1,13 @@
 import { PageShell, Section, P, LI } from "@/components/market/page-shell";
 import { Lock, Eye, ShieldAlert, BadgeCheck, ScanSearch, FileSearch } from "lucide-react";
 
-export const metadata = { title: "Safety & Trust" };
+export const metadata = { title: "Safety and Trust" };
 
 export default function SafetyPage() {
   return (
     <PageShell
       badge="Safety & trust"
-      title="Safety is a system, not a slogan"
+      title="Safety and Trust"
       lead="Ticketopia protects buyers and sellers with explicit, auditable rules — from private ticket storage to payout holds during disputes."
     >
       <div className="grid gap-5 sm:grid-cols-2">

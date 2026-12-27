@@ -6,7 +6,7 @@ export default function RefundPolicyPage() {
   return (
     <PageShell
       badge="Policy"
-      title="Refund & dispute policy"
+      title="Refund Policy"
       lead="Effective: current version · Applies to all Ticketopia transactions · Currency: BDT (৳)"
     >
       <Section title="1. Scope — hardcopy vs online copy">

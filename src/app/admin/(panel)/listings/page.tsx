@@ -5,7 +5,7 @@ import { StatusBadge, EmptyState, Badge } from "@/components/ui/primitives";
 import { ModerationActions } from "@/components/admin/moderation-actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Listing Moderation" };
+export const metadata = { title: "Listings" };
 
 export default async function AdminListingsPage() {
   await requireAdmin();
@@ -25,7 +25,7 @@ export default async function AdminListingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-ink">Listing moderation</h1>
+        <h1 className="text-xl font-bold text-ink">Listings</h1>
         <p className="mt-1 text-sm text-slate-500">
           Approval re-verifies eligibility, price verification and the price policy server-side — approvals cannot bypass
           the policy engine.

@@ -5,7 +5,7 @@ import { StatusBadge, EmptyState, Badge } from "@/components/ui/primitives";
 import { PayoutActions } from "@/components/admin/payout-actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Seller Payouts" };
+export const metadata = { title: "Payouts" };
 
 export default async function AdminPayoutsPage() {
   await requireAdmin();
@@ -21,7 +21,7 @@ export default async function AdminPayoutsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-ink">Seller payout management</h1>
+        <h1 className="text-xl font-bold text-ink">Payouts</h1>
         <p className="mt-1 text-sm text-slate-500">
           Payouts require a COMPLETED transaction and no active dispute. Processing runs through a clearly labelled
           simulated provider; a real bKash/bank payout integration requires its own agreement.

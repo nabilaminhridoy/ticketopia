@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { PageShell, Section } from "@/components/market/page-shell";
 
-export const metadata = { title: "Safety Guidelines" };
+export const metadata = { title: "Safety Guideline" };
 
 export default function Page() {
   return (
-    <PageShell badge="Safety Guidelines" title="Safety Guidelines" lead="Practical steps for buying and selling safely.">
+    <PageShell badge="Safety Guidelines" title="Safety Guideline" lead="Practical steps for buying and selling safely.">
       <Section title="What to know">
         <ul className="list-disc space-y-2 pl-5">
         <li>Never share your password or OTP.</li>

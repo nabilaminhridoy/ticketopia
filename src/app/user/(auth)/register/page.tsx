@@ -74,7 +74,7 @@ export default function RegisterPage() {
   if (sentTo) {
     return (
       <div className="rounded-xl2 border border-slate-200 bg-surface p-7 shadow-lift backdrop-blur">
-        <h1 className="text-xl font-bold text-ink">Verify your email</h1>
+        <h1 className="text-xl font-bold text-ink">Register</h1>
         <p className="mt-1 text-sm text-slate-400">
           We sent a 6-digit code to <strong className="text-ink">{sentTo}</strong>. In simulated email mode, the code is
           written to the in-app notifications and delivery logs.
@@ -95,7 +95,7 @@ export default function RegisterPage() {
 
   return (
     <div className="rounded-xl2 border border-slate-200 bg-surface p-7 shadow-lift backdrop-blur">
-      <h1 className="text-xl font-bold text-ink">Create your account</h1>
+      <h1 className="text-xl font-bold text-ink">Register</h1>
       <p className="mt-1 text-sm text-slate-400">One account for buying and selling. Email verification required.</p>
       {error && <Alert tone="red" className="mt-4">{error}</Alert>}
       <form onSubmit={onSubmit} className="mt-5 space-y-4">

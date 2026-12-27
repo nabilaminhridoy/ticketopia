@@ -5,7 +5,7 @@ import { StatusBadge, EmptyState, Badge, Alert } from "@/components/ui/primitive
 import { VerificationActions } from "@/components/admin/verification-actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Ticket Verification" };
+export const metadata = { title: "Verification" };
 
 export default async function AdminVerificationPage() {
   await requireAdmin();
@@ -25,7 +25,7 @@ export default async function AdminVerificationPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-ink">Ticket verification review</h1>
+        <h1 className="text-xl font-bold text-ink">Verification</h1>
         <p className="mt-1 text-sm text-slate-500">
           Gray-area tickets routed to manual review by the policy engine. Your decision is recorded as provenance
           MANUAL_REVIEW with the notes in the audit trail.

@@ -27,7 +27,7 @@ export default async function AdminTransactionsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-ink">Transaction management</h1>
+        <h1 className="text-xl font-bold text-ink">Transactions</h1>
         <p className="mt-1 text-sm text-slate-500">
           Every state transition is validated against the formal state machine and journalled. Admin cancellations are audited.
         </p>

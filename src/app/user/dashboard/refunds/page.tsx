@@ -21,7 +21,7 @@ export default async function RefundsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-ink">Refund requests</h1>
+        <h1 className="text-xl font-bold text-ink">Refunds</h1>
         <p className="mt-1 text-sm text-slate-500">
           Ordinary ticket-price refunds apply to eligible Online Copy transactions. Approval is not the same as a
           processed refund — the refund completes when the gateway settles back to the original payment route.

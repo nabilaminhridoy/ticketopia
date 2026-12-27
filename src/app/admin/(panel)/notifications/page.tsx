@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/primitives";
 import { ActionButton } from "@/components/dashboard/action-button";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Notifications & Support" };
+export const metadata = { title: "Notifications" };
 
 export default async function AdminNotificationsPage() {
   await requireAdmin();
@@ -19,7 +19,7 @@ export default async function AdminNotificationsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-ink">Notification & support management</h1>
+        <h1 className="text-xl font-bold text-ink">Notifications</h1>
         <p className="mt-1 text-sm text-slate-500">
           Centralized Notification Management Service — delivery logs across IN_APP / EMAIL / SMS / PUSH channels.
           EMAIL/SMS/PUSH run in simulated mode until provider keys (SMTP / BD SMS gateway / FCM) are configured.

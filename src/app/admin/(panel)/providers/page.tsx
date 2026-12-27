@@ -5,7 +5,7 @@ import { StatusBadge, EmptyState, Badge, Alert } from "@/components/ui/primitive
 import { AuthorizationActions } from "@/components/admin/authorization-actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Providers & Authorization" };
+export const metadata = { title: "Providers" };
 
 export default async function AdminProvidersPage() {
   await requireAdmin();
@@ -20,7 +20,7 @@ export default async function AdminProvidersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-ink">Provider management & authorization</h1>
+        <h1 className="text-xl font-bold text-ink">Providers</h1>
         <p className="mt-1 text-sm text-slate-500">
           Platform-level authorization registry: evidence, status transitions, policy versions and adapter configuration.
           Every change is audited; simulated adapters stay clearly labelled.

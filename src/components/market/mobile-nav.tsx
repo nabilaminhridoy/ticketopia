@@ -8,11 +8,11 @@ import { Menu, LogOut, LayoutDashboard, Ticket, Settings } from "lucide-react";
 
 const LINKS = [
   { href: "/browse-tickets", label: "Browse Tickets" },
-  { href: "/sell-tickets", label: "Sell" },
+  { href: "/sell-tickets", label: "Sell Tickets" },
   { href: "/how-it-works", label: "How It Works" },
-  { href: "/verification-process", label: "Verification" },
-  { href: "/safety-and-trust", label: "Safety" },
-  { href: "/payment-policy", label: "Pricing" },
+  { href: "/verification-process", label: "Verification Process" },
+  { href: "/safety-and-trust", label: "Safety and Trust" },
+  { href: "/payment-policy", label: "Payment Policy" },
 ];
 
 export function MobileNav({ userName }: { userName: string | null }) {

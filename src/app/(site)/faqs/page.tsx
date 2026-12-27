@@ -1,6 +1,6 @@
 import { PageShell, Section } from "@/components/market/page-shell";
 
-export const metadata = { title: "FAQ" };
+export const metadata = { title: "FAQs" };
 
 const FAQS: { q: string; a: string }[] = [
   { q: "What is Ticketopia?", a: "An authorized secondary ticket resale marketplace for Bangladesh. Sellers list tickets they legitimately own; buyers purchase them after both the provider and the specific ticket pass our two-level authorization checks. We are not a primary booking platform and never issue new tickets." },
@@ -20,7 +20,7 @@ const FAQS: { q: string; a: string }[] = [
 
 export default function FaqPage() {
   return (
-    <PageShell badge="Support" title="Frequently asked questions" lead="Everything about buying, selling, verification, payments and disputes.">
+    <PageShell badge="Support" title="FAQs" lead="Everything about buying, selling, verification, payments and disputes.">
       <div className="space-y-4">
         {FAQS.map((f, i) => (
           <details key={f.q} className="group rounded-xl2 border border-slate-200 bg-surface shadow-card" open={i === 0}>

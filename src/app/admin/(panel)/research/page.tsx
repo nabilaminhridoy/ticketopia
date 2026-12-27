@@ -5,7 +5,7 @@ import { Badge, Alert } from "@/components/ui/primitives";
 import { ResearchLabClient } from "@/components/admin/research-lab";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Research Lab" };
+export const metadata = { title: "Research" };
 
 export default async function AdminResearchPage() {
   await requireAdmin();
@@ -20,7 +20,7 @@ export default async function AdminResearchPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-ink">Research Lab</h1>
+        <h1 className="text-xl font-bold text-ink">Research</h1>
         <p className="mt-1 max-w-3xl text-sm text-slate-500">
           Demonstration and evaluation environment for Ticketopia&apos;s thesis contribution: comparing the proposed
           two-level authorization + hybrid verification (B3) against baseline methods — B1 (identifier-only) and B2
