@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { LanguageToggle } from "@/components/ui/language-toggle";
 import { Sun, Moon, Monitor } from "lucide-react";
 
 const OPTIONS = [
@@ -26,6 +27,8 @@ export function ThemeToggle() {
   }
 
   return (
+    <div className="inline-flex shrink-0 items-center gap-1.5">
+    <LanguageToggle />
     <div role="group" aria-label="Theme" className="inline-flex shrink-0 rounded-full bg-slate-100 p-0.5">
       {OPTIONS.map((o) => (
         <button key={o.value} type="button" onClick={() => choose(o.value)} aria-pressed={theme === o.value} aria-label={`${o.label} theme`} title={`${o.label} theme`}
@@ -33,6 +36,7 @@ export function ThemeToggle() {
           <o.icon className="h-3.5 w-3.5" />
         </button>
       ))}
+    </div>
     </div>
   );
 }

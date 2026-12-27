@@ -12,7 +12,7 @@
   --color-slate-400: #86868b; --color-slate-500: #6e6e73; --color-slate-600: #56565b; --color-slate-700: #424245;
   --color-slate-800: #2c2c2e; --color-slate-900: #1d1d1f;
   --color-canvas: #ffffff; --color-surface: #ffffff; --color-ink: #1d1d1f;
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter Variable", "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter Variable", "Segoe UI", Roboto, "Anek Bangla Variable", sans-serif;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04);
   --shadow-lift: 0 12px 32px -12px rgb(0 0 0 / 0.18);
   --radius-lg: 0.75rem; --radius-xl: 1rem; --radius-xl2: 1.25rem;
@@ -40,6 +40,8 @@
 
 html { scroll-behavior: smooth; }
 body { @apply bg-canvas text-slate-800 antialiased; }
+html[lang="bn"] body { font-family: "Anek Bangla Variable", sans-serif; }
+html[lang="bn"] h1, html[lang="bn"] h2 { letter-spacing: 0; line-height: 1.3; }
 h1, h2 { letter-spacing: -0.025em; }
 ::selection { background: #2563eb; color: #fff; }
 :focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
