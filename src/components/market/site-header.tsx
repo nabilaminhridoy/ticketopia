@@ -6,12 +6,11 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { MobileNav } from "./mobile-nav";
 
 export const NAV_LINKS = [
-  { href: "/browse-tickets", label: "Browse Tickets" },
+  { href: "/browse-tickets", label: "Buy Tickets" },
   { href: "/sell-tickets", label: "Sell Tickets" },
   { href: "/how-it-works", label: "How It Works" },
-  { href: "/verification-process", label: "Verification Process" },
   { href: "/safety-and-trust", label: "Safety and Trust" },
-  { href: "/payment-policy", label: "Payment Policy" },
+  { href: "/help-center", label: "Help Center" },
 ];
 
 export async function SiteHeader() {

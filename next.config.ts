@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@prisma/client", "@node-rs/argon2"],
   typedRoutes: false,
   poweredByHeader: false,
+  async redirects() {
+    return [{ source: "/support", destination: "/help-center", permanent: true }];
+  },
   async headers() {
     const headers = [
       { key: "X-Content-Type-Options", value: "nosniff" },

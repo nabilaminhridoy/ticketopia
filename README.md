@@ -14,6 +14,8 @@ Ticketopia is not a primary booking platform. A ticket can be sold only when the
 
 **Languages:** English and Bangla (Anek Bangla). Bangla text lives in `src/lib/bn.json`; add an entry for each new English string.
 
+**Help Center:** `/help-center` sends requests to the admin support inbox. `/support` redirects there.
+
 ## Stack
 
 Next.js 16 · React 19 · TypeScript 6 · Tailwind CSS 4 · Prisma 7 · PostgreSQL · Zod 4 · Vitest 5 · Node.js 24

@@ -7,12 +7,11 @@ import { useRouter } from "next/navigation";
 import { Menu, LogOut, LayoutDashboard, Ticket, Settings } from "lucide-react";
 
 const LINKS = [
-  { href: "/browse-tickets", label: "Browse Tickets" },
+  { href: "/browse-tickets", label: "Buy Tickets" },
   { href: "/sell-tickets", label: "Sell Tickets" },
   { href: "/how-it-works", label: "How It Works" },
-  { href: "/verification-process", label: "Verification Process" },
   { href: "/safety-and-trust", label: "Safety and Trust" },
-  { href: "/payment-policy", label: "Payment Policy" },
+  { href: "/help-center", label: "Help Center" },
 ];
 
 export function MobileNav({ userName }: { userName: string | null }) {

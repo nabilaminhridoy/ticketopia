@@ -14,27 +14,25 @@ const COLS: { title: string; links: { href: string; label: string }[] }[] = [
     ],
   },
   {
-    title: "Trust & Policy",
-    links: [
-      { href: "/verification-process", label: "Verification Process" },
-      { href: "/safety-and-trust", label: "Safety and Trust" },
-      { href: "/safety-guideline", label: "Safety Guideline" },
-      { href: "/verify-tickets", label: "Verify Tickets" },
-      { href: "/cookies-policy", label: "Cookies Policy" },
-      { href: "/refund-policy", label: "Refund Policy" },
-      { href: "/payment-policy", label: "Payment Policy" },
-      { href: "/terms-of-service", label: "Terms of Service" },
-      { href: "/privacy-policy", label: "Privacy Policy" },
-    ],
-  },
-  {
     title: "Company",
     links: [
       { href: "/about-us", label: "About Us" },
-      { href: "/how-it-works", label: "How It Works" },
-      { href: "/faqs", label: "FAQs" },
       { href: "/contact-us", label: "Contact Us" },
-      { href: "/support", label: "Support" },
+      { href: "/safety-and-trust", label: "Safety and Trust" },
+      { href: "/verify-tickets", label: "Verify Tickets" },
+      { href: "/help-center", label: "Help Center" },
+      { href: "/faqs", label: "FAQs" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { href: "/payment-policy", label: "Payment Policy" },
+      { href: "/refund-policy", label: "Refund Policy" },
+      { href: "/cancellation-policy", label: "Cancellation Policy" },
+      { href: "/terms-of-service", label: "Terms of Service" },
+      { href: "/privacy-policy", label: "Privacy Policy" },
+      { href: "/cookies-policy", label: "Cookies Policy" },
     ],
   },
 ];
