@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 import { CATEGORY_KEYS } from "@/lib/enums";
 
 /**
- * POST /api/tickets — seller submits a ticket for verification (multipart/form-data).
+ * POST /api/tickets - seller submits a ticket for verification (multipart/form-data).
  * JSON fields: categoryKey, providerId, ticketType, fields (JSON string), originalPrice,
  * eventDate, authorityMethod, bookingRef, purchaserName, purchaseDate, ticketNumber, pnr, notes.
  * Files: front, back, pdf, screenshot, qr, authorityEvidence.
@@ -72,7 +72,7 @@ export async function POST(req: Request) {
   });
 }
 
-/** GET /api/tickets — seller's own tickets. */
+/** GET /api/tickets - seller's own tickets. */
 export async function GET() {
   return handle(async () => {
     const user = await requireUser();

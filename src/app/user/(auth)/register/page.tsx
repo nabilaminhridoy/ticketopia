@@ -40,7 +40,7 @@ export default function RegisterPage() {
       setSentTo(String(form.get("email")));
       setLoading(false);
     } catch {
-      setError("Network error — please try again");
+      setError("Network error - please try again");
       setLoading(false);
     }
   }
@@ -64,7 +64,7 @@ export default function RegisterPage() {
       router.push("/user/dashboard");
       router.refresh();
     } catch {
-      setError("Network error — please try again");
+      setError("Network error - please try again");
       setVerifying(false);
     }
   }

@@ -39,7 +39,7 @@ export function PayoutAccountForm() {
         setLoading(false);
         return;
       }
-      push("success", "Payout account added — pending verification");
+      push("success", "Payout account added - pending verification");
       setOpen(false);
       router.refresh();
     } catch {

@@ -13,7 +13,7 @@ export async function loadFeePolicy(): Promise<FeePolicy> {
 }
 
 /**
- * Platform fee. All arithmetic uses Decimal — never floats.
+ * Platform fee. All arithmetic uses Decimal - never floats.
  * F = max(minFee, rate × P)
  */
 export function computeFee(price: Prisma.Decimal | number, policy: FeePolicy): Prisma.Decimal {

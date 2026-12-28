@@ -3,7 +3,7 @@ import { handle, ok, BusinessError } from "@/server/api";
 import { requireUser } from "@/server/auth";
 import { z } from "zod";
 
-/** GET /api/notifications — in-app inbox. */
+/** GET /api/notifications - in-app inbox. */
 export async function GET(req: Request) {
   return handle(async () => {
     const user = await requireUser();
@@ -21,7 +21,7 @@ export async function GET(req: Request) {
 
 const schema = z.object({ ids: z.array(z.string()).optional(), all: z.boolean().optional() });
 
-/** POST /api/notifications — mark read (specific ids or all). */
+/** POST /api/notifications - mark read (specific ids or all). */
 export async function POST(req: Request) {
   return handle(async () => {
     const user = await requireUser();

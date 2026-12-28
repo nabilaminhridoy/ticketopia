@@ -26,12 +26,12 @@ export function ContactForm() {
       const json = await res.json();
       if (json.ok) {
         setDone(true);
-        push("success", "Message received — our team will reply by email.");
+        push("success", "Message received - our team will reply by email.");
       } else {
         push("error", json.error ?? "Could not send message");
       }
     } catch {
-      push("error", "Network error — please try again");
+      push("error", "Network error - please try again");
     }
     setLoading(false);
   }

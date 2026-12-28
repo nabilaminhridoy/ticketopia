@@ -93,7 +93,7 @@ export default async function AdminPayoutsPage() {
                   <td className="px-4 py-3 text-xs">{p.seller.name}</td>
                   <td className="px-4 py-3 font-semibold">{bdt(p.amount)}</td>
                   <td className="px-4 py-3"><StatusBadge status={p.status} /></td>
-                  <td className="px-4 py-3 text-xs text-slate-400">{p.processedAt ? formatDateTime(p.processedAt) : "—"}</td>
+                  <td className="px-4 py-3 text-xs text-slate-400">{p.processedAt ? formatDateTime(p.processedAt) : "-"}</td>
                 </tr>
               ))}
               {history.length === 0 && <tr><td colSpan={5} className="px-4 py-6 text-center text-sm text-slate-400">No completed payouts yet</td></tr>}

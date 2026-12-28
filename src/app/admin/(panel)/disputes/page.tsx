@@ -89,7 +89,7 @@ export default async function AdminDisputesPage() {
                   <td className="px-4 py-3 text-xs">{d.transaction.code}</td>
                   <td className="px-4 py-3 text-xs">{d.raiser.name}</td>
                   <td className="px-4 py-3"><StatusBadge status={d.status} /></td>
-                  <td className="px-4 py-3 text-xs text-slate-400">{d.resolvedAt ? formatDateTime(d.resolvedAt) : "—"}</td>
+                  <td className="px-4 py-3 text-xs text-slate-400">{d.resolvedAt ? formatDateTime(d.resolvedAt) : "-"}</td>
                 </tr>
               ))}
               {resolved.length === 0 && <tr><td colSpan={5} className="px-4 py-6 text-center text-sm text-slate-400">No resolved disputes yet</td></tr>}

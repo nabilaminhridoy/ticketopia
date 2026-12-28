@@ -12,7 +12,7 @@ const updateSchema = z.object({
   prefs: z.record(z.string(), z.record(z.string(), z.boolean())).optional(),
 });
 
-/** GET/PATCH /api/profile — profile read & update, notification preferences. */
+/** GET/PATCH /api/profile - profile read & update, notification preferences. */
 export async function GET() {
   return handle(async () => {
     const user = await requireUser();

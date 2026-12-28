@@ -1,7 +1,7 @@
 "use client";
 import { ActionButton } from "./action-button";
 
-/** Seller listing controls — pause/resume/cancel with server-side guards. */
+/** Seller listing controls - pause/resume/cancel with server-side guards. */
 export function ListingActions({ listingId, status }: { listingId: string; status: string }) {
   const base = `/api/listings/${listingId}/action`;
   return (

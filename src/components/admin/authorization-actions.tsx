@@ -82,7 +82,7 @@ export function AuthorizationActions({ providerId, providerCode, currentStatus, 
         <FilePlus2 className="h-3.5 w-3.5" /> New policy version
       </Button>
 
-      <Dialog open={open === "auth"} onClose={() => setOpen(null)} title={`Authorization — ${providerCode}`} wide>
+      <Dialog open={open === "auth"} onClose={() => setOpen(null)} title={`Authorization - ${providerCode}`} wide>
         {error && <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
         <form onSubmit={submitAuth} className="space-y-4">
           <Field label="Authorization status" required hint={`Current status: ${currentStatus}. Unauthorized statuses block resale at Level 1.`}>
@@ -93,7 +93,7 @@ export function AuthorizationActions({ providerId, providerCode, currentStatus, 
             </Select>
           </Field>
           <div className="rounded-lg bg-slate-50 p-3">
-            <p className="mb-2 text-xs font-semibold text-slate-600">Evidence (required for approval — engine rejects evidence-less authorization)</p>
+            <p className="mb-2 text-xs font-semibold text-slate-600">Evidence (required for approval - engine rejects evidence-less authorization)</p>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Evidence type">
                 <Select name="evidenceType" defaultValue="AGREEMENT">
@@ -121,7 +121,7 @@ export function AuthorizationActions({ providerId, providerCode, currentStatus, 
         </form>
       </Dialog>
 
-      <Dialog open={open === "policy"} onClose={() => setOpen(null)} title={`New policy version — ${providerCode}`} wide>
+      <Dialog open={open === "policy"} onClose={() => setOpen(null)} title={`New policy version - ${providerCode}`} wide>
         {error && <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
         <form onSubmit={submitPolicy} className="space-y-4">
           <Field label="Rules JSON" required hint='Keys: minDaysBeforeEvent, restrictedRoutes, restrictedEvents, transferRequired, reissueRequired, requiresProviderEligibilityCheck, maxResaleDiscountPct. Previous version is superseded automatically.'>

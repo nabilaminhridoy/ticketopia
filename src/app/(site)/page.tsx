@@ -11,12 +11,16 @@ export const dynamic = "force-dynamic";
 
 const FAQS = [
   { q: "Is Ticketopia a primary ticket booking platform?", a: "No. Ticketopia only facilitates the resale of previously issued tickets. We never generate new primary inventory, and every listing must pass a two-level authorization check before it becomes purchasable." },
-  { q: "How do you know a ticket can legally be resold?", a: "We check two levels: (1) the provider has authorized Ticketopia as a resale intermediary with verifiable evidence, and (2) the specific ticket is eligible under the provider's resale policy — status, transfer rules, event windows and seller authority." },
-  { q: "Does an API that can transfer tickets mean resale is allowed?", a: "No — and we treat that distinction as a core rule. Technical transfer capability never grants commercial permission. That is why platform-level authorization and ticket-level eligibility are evaluated separately." },
-  { q: "What fees do I pay?", a: "Sellers list for free. Buyers pay the resale price plus a transparent platform fee: max(৳20, 2% of the resale price). For hardcopy tickets, the ticket price is paid directly to the seller at handover — Ticketopia only collects the fee online." },
+  { q: "How do you know a ticket can legally be resold?", a: "We check two levels: (1) the provider has authorized Ticketopia as a resale intermediary with verifiable evidence, and (2) the specific ticket is eligible under the provider's resale policy - status, transfer rules, event windows and seller authority." },
+  { q: "Does an API that can transfer tickets mean resale is allowed?", a: "No - and we treat that distinction as a core rule. Technical transfer capability never grants commercial permission. That is why platform-level authorization and ticket-level eligibility are evaluated separately." },
+  { q: "What fees do I pay?", a: "Sellers list for free. Buyers pay the resale price plus a transparent platform fee: max(৳20, 2% of the resale price). For hardcopy tickets, the ticket price is paid directly to the seller at handover - Ticketopia only collects the fee online." },
   { q: "What if my ticket can't be verified?", a: "It never becomes purchasable. Verification-unavailable or review-required tickets stay off the marketplace, and you will see exactly which policy rule stopped them." },
   { q: "Is my ticket's QR code publicly visible?", a: "Never. Ticket documents, QR codes and PNRs are stored privately with signed, short-lived download links and are excluded from all public listing APIs." },
 ];
+
+export const metadata = {
+  title: { absolute: "Ticketopia - Bangladesh's Authorized Secondary Ticket Marketplace" },
+};
 
 export default async function HomePage() {
   const [featured, categories, stats] = await Promise.all([
@@ -42,7 +46,7 @@ export default async function HomePage() {
               </h1>
               <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-slate-600">
                 Bangladesh&apos;s authorized secondary ticket marketplace. Sell the tickets you can&apos;t use, buy with confidence
-                — every listing is cleared by our two-level provider authorization engine before it goes live.
+                - every listing is cleared by our two-level provider authorization engine before it goes live.
               </p>
 
               {/* Search */}
@@ -72,9 +76,9 @@ export default async function HomePage() {
               <h2 className="text-lg font-semibold text-ink">Two-level authorization</h2>
               <div className="mt-5 grid gap-6 sm:grid-cols-3">
                 {[
-                  { icon: Globe, title: "Level 1 — Platform authorization", body: "The provider has authorized Ticketopia as a resale intermediary with evidence: agreements, portal records or API confirmations. Expired, revoked or unknown authorization blocks resale." },
-                  { icon: ScanSearch, title: "Level 2 — Ticket eligibility", body: "The specific ticket is checked: status, transfer restrictions, event windows, seller authority, duplicates and fraud indicators." },
-                  { icon: ShieldAlert, title: "Decision transparency", body: "Every decision records the rule, the evidence and its provenance — real integration, simulated provider, manual review or user-submitted." },
+                  { icon: Globe, title: "Level 1 - Platform authorization", body: "The provider has authorized Ticketopia as a resale intermediary with evidence: agreements, portal records or API confirmations. Expired, revoked or unknown authorization blocks resale." },
+                  { icon: ScanSearch, title: "Level 2 - Ticket eligibility", body: "The specific ticket is checked: status, transfer restrictions, event windows, seller authority, duplicates and fraud indicators." },
+                  { icon: ShieldAlert, title: "Decision transparency", body: "Every decision records the rule, the evidence and its provenance - real integration, simulated provider, manual review or user-submitted." },
                 ].map((s) => (
                   <div key={s.title} className="flex flex-col gap-3">
                     <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-accent-500">
@@ -118,7 +122,7 @@ export default async function HomePage() {
         <div className="flex items-end justify-between">
           <div>
             <h2 className="text-2xl font-bold tracking-tight text-ink">Featured eligible listings</h2>
-            <p className="mt-1.5 text-sm text-slate-500">Cleared by the authorization engine — provider approved, ticket eligible, price verified.</p>
+            <p className="mt-1.5 text-sm text-slate-500">Cleared by the authorization engine - provider approved, ticket eligible, price verified.</p>
           </div>
           <Link href="/browse-tickets" className="hidden items-center gap-1 text-sm font-semibold text-brand-600 hover:underline sm:flex">
             Browse all <ArrowRight className="h-4 w-4" />
@@ -132,7 +136,7 @@ export default async function HomePage() {
           </div>
         ) : (
           <div className="mt-7 rounded-xl2 border border-dashed border-slate-300 bg-surface px-6 py-14 text-center text-sm text-slate-500">
-            No live listings yet — be the first to sell.
+            No live listings yet - be the first to sell.
           </div>
         )}
         <div className="mt-6 text-center sm:hidden">
@@ -147,7 +151,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">How Ticketopia works</h2>
-            <p className="mt-3 text-slate-500">One marketplace, two journeys — selling is free, buying takes seconds.</p>
+            <p className="mt-3 text-slate-500">One marketplace, two journeys - selling is free, buying takes seconds.</p>
           </div>
           <div className="mt-10 grid gap-8 md:grid-cols-2">
             {[
@@ -155,9 +159,9 @@ export default async function HomePage() {
                 role: "For sellers",
                 color: "from-brand-600 to-brand-600",
                 steps: [
-                  "Verify your identity (government ID + selfie) once — approvals are reviewed by our trust team.",
-                  "Submit your ticket with its documents. QR, PNR or a PDF alone never proves eligibility — our engine checks the provider's authorization and the ticket's own resale rules.",
-                  "Once verified, set your price (never above the provider's official price) and publish — listing is free.",
+                  "Verify your identity (government ID + selfie) once - approvals are reviewed by our trust team.",
+                  "Submit your ticket with its documents. QR, PNR or a PDF alone never proves eligibility - our engine checks the provider's authorization and the ticket's own resale rules.",
+                  "Once verified, set your price (never above the provider's official price) and publish - listing is free.",
                   "Fulfill the sale: hand over in person at a safe public place, ship via courier, or let the provider transfer the e-ticket.",
                 ],
               },
@@ -165,9 +169,9 @@ export default async function HomePage() {
                 role: "For buyers",
                 color: "from-success-600 to-success-600",
                 steps: [
-                  "Browse listings that have already passed two-level authorization — every listing shows its verification provenance.",
+                  "Browse listings that have already passed two-level authorization - every listing shows its verification provenance.",
                   "Pay online: for e-tickets you pay the full amount; for hardcopy tickets you pay only the platform fee and settle the ticket price at handover.",
-                  "E-tickets are delivered after provider-approved transfer or reissue — never as a forwarded original.",
+                  "E-tickets are delivered after provider-approved transfer or reissue - never as a forwarded original.",
                   "Every journey has a completion window: report problems as a dispute and payouts are held while it is reviewed.",
                 ],
               },
@@ -198,14 +202,14 @@ export default async function HomePage() {
             </h2>
             <p className="mt-4 leading-relaxed text-slate-600">
               Ticketopia&apos;s core research contribution is an evidence-aware, two-level authorization model. We compare it
-              against weaker baselines — identifier-only checks and &quot;the API can do it, so it&apos;s fine&quot; thinking — and
+              against weaker baselines - identifier-only checks and &quot;the API can do it, so it&apos;s fine&quot; thinking - and
               measure decision accuracy, false authorizations, false rejections, fraud acceptance and recovery from provider failures.
             </p>
             <ul className="mt-6 space-y-3">
               {[
                 "Provider authorization with expiry, revocation, territory and conditions",
                 "Ticket-level rules: status, transfer restrictions, resale windows, duplicates",
-                "Seller authority evidence — booking references, receipts, transfer deeds",
+                "Seller authority evidence - booking references, receipts, transfer deeds",
                 "Risk scoring with manual review routing for gray areas",
                 "Full audit trail: every decision stores its rule, evidence and policy version",
               ].map((t) => (
@@ -226,11 +230,11 @@ export default async function HomePage() {
             </div>
             <div className="mt-4 space-y-3 text-sm">
               {[
-                ["Level 1 — Provider", "Green Line Paribahan · AUTHORIZED · evidence GL-RA-2025-014", "text-emerald-600"],
-                ["Level 2 — Ticket", "VALID in provider ledger · transfer allowed · 6 days to travel", "text-emerald-600"],
+                ["Level 1 - Provider", "Green Line Paribahan · AUTHORIZED · evidence GL-RA-2025-014", "text-emerald-600"],
+                ["Level 2 - Ticket", "VALID in provider ledger · transfer allowed · 6 days to travel", "text-emerald-600"],
                 ["Seller authority", "Booking reference confirmed", "text-emerald-600"],
                 ["Price policy", "৳1,100 ≤ official ৳1,200 · verified via provider (simulated)", "text-emerald-600"],
-                ["Provenance", "SIMULATED provider — clearly labelled, never presented as real", "text-violet-600"],
+                ["Provenance", "SIMULATED provider - clearly labelled, never presented as real", "text-violet-600"],
               ].map(([k, v, tone]) => (
                 <div key={k} className="flex items-start justify-between gap-4 border-b border-slate-100 pb-3 last:border-0 last:pb-0">
                   <span className="text-xs font-medium uppercase tracking-wide text-slate-400">{k}</span>
@@ -294,7 +298,7 @@ export default async function HomePage() {
               <h2 className="text-2xl font-bold tracking-tight text-ink">Can&apos;t use a ticket? Sell it safely.</h2>
               <p className="mt-2 max-w-lg text-sm leading-relaxed text-brand-100">
                 Listing is free. Your identity is verified once. Your ticket is checked against the provider&apos;s resale
-                policy before it ever reaches the marketplace — and buyers pay the platform fee, not you.
+                policy before it ever reaches the marketplace - and buyers pay the platform fee, not you.
               </p>
             </div>
             <div className="flex shrink-0 flex-wrap gap-3">

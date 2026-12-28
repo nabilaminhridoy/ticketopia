@@ -90,8 +90,8 @@ export default async function AdminKycPage() {
                   <td className="px-4 py-3 font-medium text-ink">{r.user.name}</td>
                   <td className="px-4 py-3 text-xs">{r.docType.replaceAll("_", " ")} · {r.docNumberMasked}</td>
                   <td className="px-4 py-3"><StatusBadge status={r.status} /></td>
-                  <td className="max-w-[240px] truncate px-4 py-3 text-xs text-slate-500">{r.reviewNotes ?? "—"}</td>
-                  <td className="px-4 py-3 text-xs text-slate-400">{r.reviewedAt ? formatDate(r.reviewedAt) : "—"}</td>
+                  <td className="max-w-[240px] truncate px-4 py-3 text-xs text-slate-500">{r.reviewNotes ?? "-"}</td>
+                  <td className="px-4 py-3 text-xs text-slate-400">{r.reviewedAt ? formatDate(r.reviewedAt) : "-"}</td>
                 </tr>
               ))}
               {decided.length === 0 && (

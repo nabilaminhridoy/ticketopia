@@ -20,7 +20,7 @@ beforeAll(async () => {
   const gl = await prisma.provider.findUnique({ where: { code: "GREENLINE" }, include: { authorizations: true } });
   const am = await prisma.provider.findUnique({ where: { code: "AIRMOON" } });
   const ex = await prisma.provider.findUnique({ where: { code: "EVENTX" } });
-  if (!gl || !am || !ex) throw new Error("Seed data missing — run db:seed");
+  if (!gl || !am || !ex) throw new Error("Seed data missing - run db:seed");
   authorizedProviderId = gl.id;
   expiredProviderId = am.id;
   revokedProviderId = ex.id;
@@ -44,7 +44,7 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-describe("Level 1 — provider authorization", () => {
+describe("Level 1 - provider authorization", () => {
   it("approves an authorized provider with evidence", async () => {
     const d = await evaluateProviderAuthorization(authorizedProviderId);
     expect(d.approved).toBe(true);
@@ -70,7 +70,7 @@ describe("Level 1 — provider authorization", () => {
   });
 });
 
-describe("Level 2 — ticket eligibility", () => {
+describe("Level 2 - ticket eligibility", () => {
   it("marks a verified, eligible ticket ELIGIBLE under an authorized provider", async () => {
     const auth = await evaluateProviderAuthorization(authorizedProviderId);
     const result = await evaluateTicketEligibility(verifiedTicketId, auth);

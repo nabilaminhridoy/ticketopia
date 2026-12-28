@@ -12,7 +12,7 @@ const createSchema = z.object({
   resaleWindowDays: z.number().int().min(1).max(90).optional(),
 });
 
-/** POST /api/listings — create a listing from a verified, eligible ticket. */
+/** POST /api/listings - create a listing from a verified, eligible ticket. */
 export async function POST(req: Request) {
   return handle(async () => {
     const user = await requireApprovedSellerRoute();

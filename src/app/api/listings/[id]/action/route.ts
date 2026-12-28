@@ -5,7 +5,7 @@ import { sellerListingAction } from "@/server/listings";
 
 const schema = z.object({ action: z.enum(["PAUSE", "RESUME", "CANCEL"]) });
 
-/** POST /api/listings/[id]/action — seller pause/resume/cancel. */
+/** POST /api/listings/[id]/action - seller pause/resume/cancel. */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   return handle(async () => {
     const user = await requireUser();

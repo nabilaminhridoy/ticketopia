@@ -9,7 +9,7 @@ export function VerificationActions({ ticketId }: { ticketId: string }) {
       <ActionDialog
         triggerLabel="Verify"
         triggerVariant="primary"
-        title={`Manual review — verify ticket ${ticketId.slice(-8)}`}
+        title={`Manual review - verify ticket ${ticketId.slice(-8)}`}
         endpoint="/api/admin/tickets"
         submitLabel="Confirm verification"
         extra={{ ticketId, decision: "VERIFIED" }}
@@ -19,7 +19,7 @@ export function VerificationActions({ ticketId }: { ticketId: string }) {
         <ActionDialog
           triggerLabel="Reject"
           triggerVariant="outline"
-          title={`Manual review — reject ticket ${ticketId.slice(-8)}`}
+          title={`Manual review - reject ticket ${ticketId.slice(-8)}`}
           endpoint="/api/admin/tickets"
           submitLabel="Confirm rejection"
           extra={{ ticketId, decision: "REJECTED" }}
@@ -28,7 +28,7 @@ export function VerificationActions({ ticketId }: { ticketId: string }) {
         <ActionDialog
           triggerLabel="Mark ineligible"
           triggerVariant="destructive"
-          title={`Manual review — block resale for ${ticketId.slice(-8)}`}
+          title={`Manual review - block resale for ${ticketId.slice(-8)}`}
           endpoint="/api/admin/tickets"
           submitLabel="Confirm block"
           extra={{ ticketId, decision: "RESALE_INELIGIBLE" }}

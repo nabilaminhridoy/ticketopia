@@ -7,7 +7,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Ticketopia — Your Ticket, A New Journey.",
+    default: "Ticketopia",
     template: "%s | Ticketopia",
   },
   description:

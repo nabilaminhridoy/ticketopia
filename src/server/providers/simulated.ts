@@ -24,7 +24,7 @@ export type SimulatedProviderConfig = {
 };
 
 /**
- * SimulatedProvider — clearly labelled simulation backend.
+ * SimulatedProvider - clearly labelled simulation backend.
  * It NEVER claims to be a real provider response; every operation is logged
  * with mode=SIMULATED and the UI surfaces provenance explicitly.
  * Responses are deterministic (keyed by sha256 of the lookup) so experiments repeat.
@@ -41,7 +41,7 @@ export class SimulatedProvider implements ProviderAdapter {
 
   private latency(seed: string): number {
     const h = parseInt(sha256(seed).slice(0, 6), 16);
-    return 80 + (h % 220); // 80–300 ms deterministic
+    return 80 + (h % 220); // 80-300 ms deterministic
   }
 
   private async respond<T>(op: string, seed: string, producer: (latency: number) => T): Promise<T> {

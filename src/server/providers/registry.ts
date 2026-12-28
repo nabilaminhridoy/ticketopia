@@ -10,7 +10,7 @@ const ADAPTER_TTL_MS = 60_000; // re-read provider config at most once per minut
  * Resolve the adapter for a provider. In this build every external provider is a
  * SimulatedProvider configured from the Provider row's config JSON. A REAL adapter
  * (e.g. a railway API client) implements the same ProviderAdapter interface and is
- * registered here once credentials/agreements exist — never before.
+ * registered here once credentials/agreements exist - never before.
  */
 export async function getAdapter(providerId: string): Promise<ProviderAdapter> {
   const cached = registry.get(providerId);

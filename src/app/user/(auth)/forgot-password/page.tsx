@@ -55,7 +55,7 @@ export default function ForgotPasswordPage() {
       <h1 className="text-xl font-bold text-ink">Forgot Password</h1>
       <p className="mt-1 text-sm text-slate-400">
         {stage === "request"
-          ? "Enter your account email — we will send a 6-digit reset code (simulated email mode writes it to in-app notifications)."
+          ? "Enter your account email - we will send a 6-digit reset code (simulated email mode writes it to in-app notifications)."
           : "Enter the 6-digit code and your new password."}
       </p>
       {error && <Alert tone="red" className="mt-4">{error}</Alert>}

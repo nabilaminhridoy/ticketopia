@@ -8,9 +8,9 @@ import { sha256 } from "@/server/auth";
 // ─────────────────────────────────────────────────────────────────────────────
 // Two-level authorization & eligibility policy engine (research contribution).
 //
-// Level 1 — Platform-level: has the provider authorized Ticketopia as a resale
+// Level 1 - Platform-level: has the provider authorized Ticketopia as a resale
 //           intermediary, backed by verifiable evidence?
-// Level 2 — Ticket-level: is THIS ticket eligible for resale under the provider
+// Level 2 - Ticket-level: is THIS ticket eligible for resale under the provider
 //           policy, the ticket state and the seller's authority?
 //
 // Both levels must pass. Technical capability (e.g. an API that CAN transfer a
@@ -69,7 +69,7 @@ function conditionResults(auth: { conditions: string }): { key: string; label: s
 }
 
 /**
- * LEVEL 1 — platform-level authorization decision.
+ * LEVEL 1 - platform-level authorization decision.
  * Pure evaluation of the stored ProviderAuthorization + evidence, plus an optional
  * live provider confirmation through the adapter (recorded as an operation log).
  */
@@ -96,7 +96,7 @@ export async function evaluateProviderAuthorization(
   const auth = provider.authorizations[0];
   if (!auth) return unauthorized("NOT_AUTHORIZED", "no_authorization_on_record_no_resale");
 
-  // Evidence gate — missing evidence results in a non-approved state.
+  // Evidence gate - missing evidence results in a non-approved state.
   if (!auth.evidenceId || !auth.evidence) {
     return unauthorized("PENDING_REVIEW", "missing_authorization_evidence_non_approved_state", auth.provenance as AuthorizationDecision["provenance"]);
   }
@@ -189,7 +189,7 @@ export async function evaluateProviderAuthorization(
 }
 
 /**
- * LEVEL 2 — ticket-level eligibility decision. Runs only meaningful after Level 1
+ * LEVEL 2 - ticket-level eligibility decision. Runs only meaningful after Level 1
  * passes, but is evaluated independently so that "ticket-level ineligibility
  * overrides platform-level authorization" can be demonstrated.
  */
@@ -212,14 +212,14 @@ export async function evaluateTicketEligibility(
   const fields = safeParse(ticket.fields) as Record<string, unknown>;
 
   const providerAuthPassed = authDecision.approved;
-  if (!providerAuthPassed) reasons.push(`platform_level_block: ${authDecision.status.toLowerCase()} — ${authDecision.reasons[0] ?? "not approved"}`);
+  if (!providerAuthPassed) reasons.push(`platform_level_block: ${authDecision.status.toLowerCase()} - ${authDecision.reasons[0] ?? "not approved"}`);
 
   let ticketPassed = true;
   let sellerAuthorityPassed = false;
   let requiresReview = false;
 
   // Ticket that is already finally blocked can never pass. SUBMITTED/PENDING_VERIFICATION/
-  // REQUIRES_REVIEW are mid-pipeline states — the pipeline itself decides verification,
+  // REQUIRES_REVIEW are mid-pipeline states - the pipeline itself decides verification,
   // so they are not treated as failures here.
   if (["REJECTED", "RESALE_INELIGIBLE", "VERIFICATION_UNAVAILABLE"].includes(ticket.status)) {
     ticketPassed = false;
@@ -307,7 +307,7 @@ export async function evaluateTicketEligibility(
     }
   }
 
-  // Decision combination — ticket-level failure overrides platform approval.
+  // Decision combination - ticket-level failure overrides platform approval.
   let overall: EligibilityDecision["overall"];
   if (!providerAuthPassed || !ticketPassed) {
     overall = "INELIGIBLE";
@@ -413,7 +413,7 @@ export function idempotencyKeyFor(scope: string, ...parts: (string | number)[]):
   return `${scope}:${sha256(parts.join("|")).slice(0, 24)}`;
 }
 
-/** Helper used by listing approval — ensures Decimal comparisons never use floats. */
+/** Helper used by listing approval - ensures Decimal comparisons never use floats. */
 export function priceIsValid(resale: Prisma.Decimal | number, official: Prisma.Decimal | number): boolean {
   const r = new Prisma.Decimal(resale);
   const o = new Prisma.Decimal(official);

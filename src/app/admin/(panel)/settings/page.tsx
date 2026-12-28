@@ -41,7 +41,7 @@ export default async function AdminSettingsPage() {
       <section className="rounded-xl2 border border-slate-200 bg-surface shadow-card">
         <h2 className="border-b border-slate-100 px-5 py-3.5 text-sm font-semibold text-ink">Integration configuration (environment)</h2>
         <div className="space-y-2 px-5 py-4 text-sm text-slate-600">
-          <p><strong>bKash gateway:</strong> set BKASH_APP_KEY, BKASH_APP_SECRET, BKASH_USERNAME, BKASH_PASSWORD — the adapter refuses to initialize without credentials and never fabricates responses.</p>
+          <p><strong>bKash gateway:</strong> set BKASH_APP_KEY, BKASH_APP_SECRET, BKASH_USERNAME, BKASH_PASSWORD - the adapter refuses to initialize without credentials and never fabricates responses.</p>
           <p><strong>SSLCommerz:</strong> set SSLCOMMERZ_STORE_ID, SSLCOMMERZ_STORE_PASSWORD.</p>
           <p><strong>Email (SMTP):</strong> NOTIFY_EMAIL_MODE=smtp + SMTP_* variables.</p>
           <p><strong>SMS (BD gateway):</strong> NOTIFY_SMS_MODE=live + SMS_* variables.</p>

@@ -9,7 +9,7 @@ import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { Alert } from "@/components/ui/primitives";
 import { Loader2, RotateCcw } from "lucide-react";
 
-/** Online-copy refund request dialog — explains the hardcopy boundary explicitly. */
+/** Online-copy refund request dialog - explains the hardcopy boundary explicitly. */
 export function RefundDialog({ transactionId, transactionCode, ticketPrice }: { transactionId: string; transactionCode: string; ticketPrice: string }) {
   const [open, setOpen] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
@@ -53,7 +53,7 @@ export function RefundDialog({ transactionId, transactionCode, ticketPrice }: { 
       <Button variant="outline" onClick={() => setOpen(true)}>
         <RotateCcw className="h-4 w-4" /> Request refund
       </Button>
-      <Dialog open={open} onClose={() => setOpen(false)} title={`Refund request — ${transactionCode}`} wide>
+      <Dialog open={open} onClose={() => setOpen(false)} title={`Refund request - ${transactionCode}`} wide>
         <Alert tone="blue" className="mb-4">
           <span className="text-xs leading-relaxed">
             Ordinary ticket-price refunds apply to <strong>Online Copy</strong> transactions only. The refundable amount is

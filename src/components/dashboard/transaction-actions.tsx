@@ -21,7 +21,7 @@ export function TransactionActions({
   // Seller: trigger provider-approved digital delivery
   if (isSeller && status === "FULFILLMENT_PROCESSING" && ticketType === "ONLINE_COPY") {
     actions.push(
-      <ActionButton key="deliver" endpoint={base} body={{ action: "DIGITAL_DELIVERY" }} successMessage="Provider transfer/reissue completed — buyer can download">
+      <ActionButton key="deliver" endpoint={base} body={{ action: "DIGITAL_DELIVERY" }} successMessage="Provider transfer/reissue completed - buyer can download">
         Execute provider transfer / reissue
       </ActionButton>
     );
@@ -51,7 +51,7 @@ export function TransactionActions({
   // Seller: acknowledge handover done
   if (isSeller && ["FULFILLMENT_PENDING", "FULFILLMENT_PROCESSING", "ARRANGED", "IN_TRANSIT"].includes(fulfillmentStatus)) {
     actions.push(
-      <ActionButton key="ack" endpoint={base} body={{ action: "SELLER_ACK" }} confirmText="Confirm that you handed over the ticket to the buyer?" successMessage="Handover acknowledged — buyer asked to confirm receipt">
+      <ActionButton key="ack" endpoint={base} body={{ action: "SELLER_ACK" }} confirmText="Confirm that you handed over the ticket to the buyer?" successMessage="Handover acknowledged - buyer asked to confirm receipt">
         Acknowledge handover complete
       </ActionButton>
     );
@@ -60,7 +60,7 @@ export function TransactionActions({
   // Buyer: confirm receipt
   if (isBuyer && ["FULFILLED"].includes(fulfillmentStatus) && ["FULFILLED", "AWAITING_COMPLETION"].includes(status)) {
     actions.push(
-      <ActionButton key="confirm" endpoint={base} body={{ action: "BUYER_CONFIRM" }} successMessage="Receipt confirmed — completion window starts">
+      <ActionButton key="confirm" endpoint={base} body={{ action: "BUYER_CONFIRM" }} successMessage="Receipt confirmed - completion window starts">
         Confirm receipt
       </ActionButton>
     );
@@ -108,7 +108,7 @@ export function TransactionActions({
   }
   if (disputeOpen) {
     actions.push(
-      <p key="disputehold" className="text-xs font-medium text-amber-700">A dispute is open — payouts are on hold until resolution.</p>
+      <p key="disputehold" className="text-xs font-medium text-amber-700">A dispute is open - payouts are on hold until resolution.</p>
     );
   }
 

@@ -37,7 +37,7 @@ function LoginForm() {
       router.push(`/user/verify-otp?next=${encodeURIComponent(next)}`);
       router.refresh();
     } catch {
-      setError("Network error — please try again");
+      setError("Network error - please try again");
       setLoading(false);
     }
   }

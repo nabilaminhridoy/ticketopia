@@ -11,7 +11,7 @@ const schema = z.object({
   notes: z.string().max(1000).optional(),
 });
 
-/** POST /api/kyc/review — admin KYC decision. */
+/** POST /api/kyc/review - admin KYC decision. */
 export async function POST(req: Request) {
   return handle(async () => {
     const admin = await requireAdmin();
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
       category: "VERIFICATION",
       title: `Identity verification ${input.decision.toLowerCase()}`,
       body: input.decision === "APPROVED"
-        ? "Your seller identity is approved — you can now submit tickets and create listings."
+        ? "Your seller identity is approved - you can now submit tickets and create listings."
         : `Your seller identity verification was rejected. ${input.notes ?? ""}`,
     });
     await audit({ actorId: admin.id, actorRole: admin.role, action: `KYC_${input.decision}`, entityType: "IdentityVerification", entityId: record.id, meta: { notes: input.notes } });

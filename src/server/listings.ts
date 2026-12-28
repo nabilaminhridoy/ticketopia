@@ -19,14 +19,14 @@ export async function createListing(input: { sellerId: string; ticketId: string;
   if (!ticket || ticket.sellerId !== input.sellerId) throw new BusinessError("Ticket not found", { status: 404 });
   if (ticket.status !== "VERIFIED") throw new BusinessError("Ticket must be VERIFIED before listing");
   if (!ticket.eligibility || ticket.eligibility.overall !== "ELIGIBLE") {
-    throw new BusinessError("Ticket resale eligibility is not ELIGIBLE — listing blocked by policy engine");
+    throw new BusinessError("Ticket resale eligibility is not ELIGIBLE - listing blocked by policy engine");
   }
   const existing = await prisma.listing.findUnique({ where: { ticketId: ticket.id } });
   if (existing && !["REJECTED", "CANCELLED", "EXPIRED"].includes(existing.status)) {
     throw new BusinessError("This ticket already has a listing");
   }
 
-  // Official price verification — only ever as strong as its source; provenance is stored.
+  // Official price verification - only ever as strong as its source; provenance is stored.
   const fields = safeJson(ticket.fields) as Record<string, unknown>;
   let officialPrice: Prisma.Decimal | null = null;
   let officialPriceRef: string | null = null;
@@ -55,7 +55,7 @@ export async function createListing(input: { sellerId: string; ticketId: string;
   }
 
   if (!officialPrice || priceStatus !== "VERIFIED") {
-    throw new BusinessError("Official provider price is unavailable — listing stays pending until the price can be verified.", { code: "PRICE_UNAVAILABLE" });
+    throw new BusinessError("Official provider price is unavailable - listing stays pending until the price can be verified.", { code: "PRICE_UNAVAILABLE" });
   }
 
   const verifiedOfficialPrice = officialPrice;

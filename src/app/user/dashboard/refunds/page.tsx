@@ -24,13 +24,13 @@ export default async function RefundsPage() {
         <h1 className="text-xl font-bold text-ink">Refunds</h1>
         <p className="mt-1 text-sm text-slate-500">
           Ordinary ticket-price refunds apply to eligible Online Copy transactions. Approval is not the same as a
-          processed refund — the refund completes when the gateway settles back to the original payment route.
+          processed refund - the refund completes when the gateway settles back to the original payment route.
         </p>
       </div>
 
       <Alert tone="gray" title="Hardcopy transactions">
         For hardcopy purchases the ticket price is paid directly to the seller and never held by Ticketopia, so no
-        ordinary platform ticket-price refund exists for that flow — use the dispute path on the transaction page.
+        ordinary platform ticket-price refund exists for that flow - use the dispute path on the transaction page.
       </Alert>
 
       {refunds.length === 0 ? (
@@ -56,7 +56,7 @@ export default async function RefundsPage() {
                 {r.reviewNotes && <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">Review note: {r.reviewNotes}</p>}
                 {r.refundTxns.map((rt) => (
                   <p key={rt.id} className="mt-2 text-xs text-slate-500">
-                    Gateway refund {rt.gatewayRef ?? "—"} · {rt.status} · {bdt(rt.amount)} via {rt.gateway} ({rt.mode})
+                    Gateway refund {rt.gatewayRef ?? "-"} · {rt.status} · {bdt(rt.amount)} via {rt.gateway} ({rt.mode})
                   </p>
                 ))}
               </div>

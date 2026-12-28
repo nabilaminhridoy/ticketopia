@@ -8,7 +8,7 @@ export default function PrivacyPage() {
       <Section title="1. Data we collect">
         <LI items={[
           "Account data: name, email, phone, hashed password (Argon2id), role and verification timestamps.",
-          "Identity data (sellers): government ID type and number (masked in listings), document images and live selfie — stored privately with strict access controls.",
+          "Identity data (sellers): government ID type and number (masked in listings), document images and live selfie - stored privately with strict access controls.",
           "Ticket data: ticket details, provider identifiers (ticket number/PNR are masked in UI), ticket documents and seller-authority evidence.",
           "Transaction data: purchases, payments, fees, refunds, payouts, fulfillment events and dispute records.",
           "Technical data: session records, IP address and user agent for security auditing; provider operation logs with sensitive fields redacted.",
@@ -48,7 +48,7 @@ export default function PrivacyPage() {
       <Section title="6. Third parties">
         <P>
           Payment gateways (bKash/SSLCommerz when configured), SMS/email/push delivery providers, and ticket providers
-          receive only the minimum data required for their function — for example, a transfer request contains the masked
+          receive only the minimum data required for their function - for example, a transfer request contains the masked
           recipient name and operation reference, never your documents. This deployment runs providers in simulated mode;
           no data leaves the platform.
         </P>

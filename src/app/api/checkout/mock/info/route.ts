@@ -2,7 +2,7 @@ import { prisma } from "@/lib/db";
 import { handle, ok, BusinessError } from "@/server/api";
 import { requireUser } from "@/server/auth";
 
-/** GET /api/checkout/mock/info?payment=... — payment info for the mock checkout page (buyer only). */
+/** GET /api/checkout/mock/info?payment=... - payment info for the mock checkout page (buyer only). */
 export async function GET(req: Request) {
   return handle(async () => {
     const user = await requireUser();

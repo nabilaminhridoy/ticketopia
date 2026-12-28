@@ -12,7 +12,7 @@ const schema = z.object({
   run: z.boolean().default(true),
 });
 
-/** POST /api/research/experiments — create (and optionally run) an experiment. Admin only. */
+/** POST /api/research/experiments - create (and optionally run) an experiment. Admin only. */
 export async function POST(req: Request) {
   return handle(async () => {
     const admin = await requireAdmin();
@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   });
 }
 
-/** GET /api/research/experiments — experiment & result list. */
+/** GET /api/research/experiments - experiment & result list. */
 export async function GET() {
   return handle(async () => {
     await requireAdmin();

@@ -2,7 +2,7 @@ import { handle, ok } from "@/server/api";
 import { getSessionUser } from "@/server/auth";
 import { prisma } from "@/lib/db";
 
-/** GET /api/auth/session — current session user (idempotent, safe for client refresh). */
+/** GET /api/auth/session - current session user (idempotent, safe for client refresh). */
 export async function GET() {
   return handle(async () => {
     const user = await getSessionUser();

@@ -12,7 +12,7 @@ const submitSchema = z.object({
   docNumber: z.string().min(4).max(40),
 });
 
-/** POST /api/kyc — seller identity verification submission (multipart). */
+/** POST /api/kyc - seller identity verification submission (multipart). */
 export async function POST(req: Request) {
   return handle(async () => {
     const ip = clientIp(req);

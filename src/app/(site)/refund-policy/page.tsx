@@ -9,7 +9,7 @@ export default function RefundPolicyPage() {
       title="Refund Policy"
       lead="Effective: current version · Applies to all Ticketopia transactions · Currency: BDT (৳)"
     >
-      <Section title="1. Scope — hardcopy vs online copy">
+      <Section title="1. Scope - hardcopy vs online copy">
         <P>
           Ordinary ticket-price refunds are available only for eligible <strong>Online Copy</strong> (e-ticket)
           transactions, because Ticketopia collects the full amount through its payment gateway in that flow.
@@ -17,7 +17,7 @@ export default function RefundPolicyPage() {
         <P>
           For <strong>Hardcopy</strong> transactions, the buyer pays the platform fee online but settles the ticket price
           directly with the seller. Ticketopia therefore does not hold the seller&apos;s ticket price and cannot issue an
-          ordinary refund of it — hardcopy problems are handled through the complaint and dispute flow instead.
+          ordinary refund of it - hardcopy problems are handled through the complaint and dispute flow instead.
         </P>
       </Section>
       <Section title="2. How to request an online-copy refund">
@@ -25,11 +25,11 @@ export default function RefundPolicyPage() {
           "Open the transaction in your dashboard and choose “Request refund”.",
           "Provide the transaction ID, ticket ID, problem category, incident date/time and a description.",
           "Attach video or other supporting evidence where available.",
-          "One refund request per transaction — duplicates are blocked automatically.",
+          "One refund request per transaction - duplicates are blocked automatically.",
         ]} />
         <P>
           Statuses progress through: Requested → Under Review → Approved → Processing → Processed, or Failed/Rejected.
-          <strong> Approval is not the same as a processed refund</strong> — the refund completes only when the gateway
+          <strong> Approval is not the same as a processed refund</strong> - the refund completes only when the gateway
           confirms settlement back to the original payment route.
         </P>
       </Section>
@@ -53,7 +53,7 @@ export default function RefundPolicyPage() {
         <P>
           Transactions auto-complete 24 hours after the category-specific scheduled journey end if no dispute exists and
           fulfillment conditions are satisfied. <strong>Auto-completion is an operational state and does not prove actual
-          travel or attendance.</strong> If you discover a problem after auto-completion, contact support — dispute
+          travel or attendance.</strong> If you discover a problem after auto-completion, contact support - dispute
           windows may still be considered case-by-case.
         </P>
       </Section>

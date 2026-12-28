@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db";
 import { handle, ok } from "@/server/api";
 
-/** GET /api/health — health check (DB + queue). */
+/** GET /api/health - health check (DB + queue). */
 export async function GET() {
   const checks: Record<string, string> = {};
   let healthy = true;

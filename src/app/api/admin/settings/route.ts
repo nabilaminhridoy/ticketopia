@@ -5,7 +5,7 @@ import { z } from "zod";
 import { audit } from "@/server/audit";
 import { setSetting } from "@/server/audit";
 
-/** GET /api/admin/settings — system settings + contact inbox + delivery logs. */
+/** GET /api/admin/settings - system settings + contact inbox + delivery logs. */
 export async function GET(req: Request) {
   return handle(async () => {
     await requireAdmin();
@@ -33,7 +33,7 @@ const schema = z.object({
   description: z.string().max(300).optional(),
 });
 
-/** PUT /api/admin/settings — update a system setting (audited). */
+/** PUT /api/admin/settings - update a system setting (audited). */
 export async function PUT(req: Request) {
   return handle(async () => {
     const admin = await requireAdmin();

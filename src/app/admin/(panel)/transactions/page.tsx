@@ -65,7 +65,7 @@ export default async function AdminTransactionsPage() {
                     <StatusBadge status={t.status} />
                     {t.disputes.length > 0 && <Badge tone="red" className="ml-1.5">disputed</Badge>}
                   </td>
-                  <td className="px-4 py-3 text-xs text-slate-400">{t.graceEndsAt ? formatDateTime(t.graceEndsAt) : "—"}</td>
+                  <td className="px-4 py-3 text-xs text-slate-400">{t.graceEndsAt ? formatDateTime(t.graceEndsAt) : "-"}</td>
                   <td className="px-4 py-3">
                     <div className="flex gap-1.5">
                       <Link href={`/user/dashboard/purchases/${t.id}`} className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-brand-600 hover:bg-brand-50">

@@ -16,7 +16,7 @@ type Info = {
 
 /**
  * MOCK GATEWAY CHECKOUT (sandbox only).
- * Clearly labelled as a simulated gateway — never presented as bKash/SSLCommerz.
+ * Clearly labelled as a simulated gateway - never presented as bKash/SSLCommerz.
  * Disabled entirely when PAYMENT_MODE=live.
  */
 export function MockCheckoutClient() {
@@ -73,7 +73,7 @@ export function MockCheckoutClient() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10">
       <div className="w-full max-w-lg space-y-4">
-        <Alert tone="amber" title="SANDBOX / MOCK GATEWAY — simulated payment">
+        <Alert tone="amber" title="SANDBOX / MOCK GATEWAY - simulated payment">
           This page simulates a mobile-financial-services checkout for development and demonstrations.
           It is <strong>not</strong> bKash or SSLCommerz, and no real money moves. When real gateway credentials and
           agreements are configured (PAYMENT_MODE=live), this mock page is disabled entirely.

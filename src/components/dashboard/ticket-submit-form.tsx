@@ -74,7 +74,7 @@ export function TicketSubmitForm({ categories, providers }: { categories: Catego
       router.refresh();
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
-      setError("Network error — please try again");
+      setError("Network error - please try again");
     }
     setLoading(false);
   }
@@ -86,7 +86,7 @@ export function TicketSubmitForm({ categories, providers }: { categories: Catego
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <FileSearch className="h-5 w-5 text-brand-600" />
-              <h3 className="text-sm font-bold text-ink">Verification pipeline result — {result.reference}</h3>
+              <h3 className="text-sm font-bold text-ink">Verification pipeline result - {result.reference}</h3>
             </div>
             <StatusBadge status={result.decision} />
           </div>
@@ -106,7 +106,7 @@ export function TicketSubmitForm({ categories, providers }: { categories: Catego
             {result.duplicateOf && <Badge tone="red">duplicate of another submission</Badge>}
           </div>
           <p className="mt-3 text-[11px] text-slate-400">
-            QR, barcode, PNR, screenshot or PDF presence alone never proves authenticity or resale eligibility — decisions
+            QR, barcode, PNR, screenshot or PDF presence alone never proves authenticity or resale eligibility - decisions
             are made by the two-level policy engine and recorded with evidence and provenance.
           </p>
         </div>

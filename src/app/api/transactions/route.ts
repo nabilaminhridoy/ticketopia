@@ -6,7 +6,7 @@ import { prisma } from "@/lib/db";
 
 const schema = z.object({ listingId: z.string() });
 
-/** POST /api/transactions — buyer initiates a purchase. */
+/** POST /api/transactions - buyer initiates a purchase. */
 export async function POST(req: Request) {
   return handle(async () => {
     const user = await requireUser();
@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   });
 }
 
-/** GET /api/transactions — buyer or seller transaction list. */
+/** GET /api/transactions - buyer or seller transaction list. */
 export async function GET() {
   return handle(async () => {
     const user = await requireUser();

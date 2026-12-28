@@ -24,4 +24,4 @@ export const strongPassword = z
 
 /** Same rules for the browser's own form checks. */
 export const PASSWORD_PATTERN = "(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[^A-Za-z0-9\\s]).{8,32}";
-export const PASSWORD_HINT = "8–32 characters with uppercase, lowercase, number and special character.";
+export const PASSWORD_HINT = "8-32 characters with uppercase, lowercase, number and special character.";

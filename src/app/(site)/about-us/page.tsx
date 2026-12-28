@@ -12,7 +12,7 @@ export default function AboutPage() {
     >
       <Section title="Why we exist">
         <P>
-          Second-hand tickets in Bangladesh are usually traded informally — WhatsApp groups, Facebook posts, cash at the
+          Second-hand tickets in Bangladesh are usually traded informally - WhatsApp groups, Facebook posts, cash at the
           gate. Buyers have no way to know whether a seller actually owns the ticket or whether the provider even permits
           resale, and sellers have no protection when buyers disappear. Informal resale also violates many providers&apos;
           policies outright.
@@ -24,7 +24,7 @@ export default function AboutPage() {
       </Section>
       <div className="grid gap-5 sm:grid-cols-2">
         {[
-          { icon: Target, t: "Our thesis", d: "Two-level authorization — provider authorization plus ticket-level eligibility — meaningfully reduces false authorizations and fraud acceptance compared with identifier-only or capability-only checks." },
+          { icon: Target, t: "Our thesis", d: "Two-level authorization - provider authorization plus ticket-level eligibility - meaningfully reduces false authorizations and fraud acceptance compared with identifier-only or capability-only checks." },
           { icon: ShieldCheck, t: "Trust as a product", d: "Verification provenance, evidence references, policy versions and audit trails are first-class data, surfaced to users instead of hidden behind a marketing claim." },
           { icon: Compass, t: "Honest boundaries", d: "We say what we do not do: no primary ticketing, no new inventory, no claims of universal provider verification, no fund custody without payment-partner approval." },
           { icon: Database, t: "Research built-in", d: "An admin-only Research Lab replays synthetic scenarios against baseline and proposed methods and exports the metrics used to evaluate the model." },
@@ -38,10 +38,10 @@ export default function AboutPage() {
       </div>
       <Section title="Product principles">
         <LI items={[
-          "Authorization before commerce — no evidence, no listing.",
-          "Transparent fees and provenance — buyers always see the fee and where verification came from.",
-          "Privacy by default — QR codes, PNRs and identity documents are private data with signed access.",
-          "Operational honesty — simulated providers are labelled; auto-completion never claims attendance.",
+          "Authorization before commerce - no evidence, no listing.",
+          "Transparent fees and provenance - buyers always see the fee and where verification came from.",
+          "Privacy by default - QR codes, PNRs and identity documents are private data with signed access.",
+          "Operational honesty - simulated providers are labelled; auto-completion never claims attendance.",
         ]} />
       </Section>
     </PageShell>

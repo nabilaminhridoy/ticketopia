@@ -2,7 +2,7 @@ import { prisma } from "@/lib/db";
 import { handle, ok } from "@/server/api";
 import { requireRole } from "@/server/auth";
 
-/** GET /api/admin/audit — global audit records (super admin sees all; admin sees platform actions). */
+/** GET /api/admin/audit - global audit records (super admin sees all; admin sees platform actions). */
 export async function GET(req: Request) {
   return handle(async () => {
     const user = await requireRole("ADMIN", "SUPER_ADMIN");

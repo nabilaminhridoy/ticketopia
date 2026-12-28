@@ -2,7 +2,7 @@ import { prisma } from "@/lib/db";
 import { handle, ok } from "@/server/api";
 import { requireAdmin } from "@/server/auth";
 
-/** GET /api/admin/stats — dashboard statistics computed from live data. */
+/** GET /api/admin/stats - dashboard statistics computed from live data. */
 export async function GET() {
   return handle(async () => {
     await requireAdmin();

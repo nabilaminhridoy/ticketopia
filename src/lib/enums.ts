@@ -53,7 +53,7 @@ export const ID_DOC_MIME = ["image/jpeg", "image/png", "image/webp", "applicatio
 
 // ── Fee policy ──
 export const FEE_POLICY_VERSION = "v1";
-// F = max(20, 0.02 × P)  — configurable via Setting key "fee_policy"
+// F = max(20, 0.02 × P)  - configurable via Setting key "fee_policy"
 export const FEE_MIN_BDT = 20;
 export const FEE_RATE = 0.02;
 

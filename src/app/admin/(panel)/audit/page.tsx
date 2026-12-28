@@ -46,16 +46,16 @@ export default async function AdminAuditPage() {
                     </td>
                     <td className="px-4 py-3 text-xs">
                       {nameOf(e.actorId)}
-                      <span className="block text-slate-400">{e.actorRole ?? "—"}</span>
+                      <span className="block text-slate-400">{e.actorRole ?? "-"}</span>
                     </td>
                     <td className="px-4 py-3 text-xs">
-                      {e.entityType ?? "—"}
+                      {e.entityType ?? "-"}
                       <span className="block font-mono text-slate-400">{e.entityId?.slice(-12) ?? ""}</span>
                       {Object.keys(meta).length > 0 && (
                         <span className="block text-slate-400">{JSON.stringify(meta).slice(0, 60)}</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-400">{e.ip ?? "—"}</td>
+                    <td className="px-4 py-3 text-xs text-slate-400">{e.ip ?? "-"}</td>
                     <td className="px-4 py-3 text-xs text-slate-400">{formatDateTime(e.createdAt)}</td>
                   </tr>
                 );

@@ -30,7 +30,7 @@ const disputeSchema = z.object({
 
 const bodySchema = z.discriminatedUnion("kind", [payoutSchema, refundSchema, disputeSchema]);
 
-/** POST /api/admin/finance — payout, refund and dispute decisions (audited). */
+/** POST /api/admin/finance - payout, refund and dispute decisions (audited). */
 export async function POST(req: Request) {
   return handle(async () => {
     const admin = await requireAdmin();
@@ -48,7 +48,7 @@ export async function POST(req: Request) {
   });
 }
 
-/** GET /api/admin/finance — queues for payouts, refunds, disputes. */
+/** GET /api/admin/finance - queues for payouts, refunds, disputes. */
 export async function GET(req: Request) {
   return handle(async () => {
     await requireAdmin();

@@ -1,6 +1,6 @@
 import { ok } from "@/server/api";
 
-/** GET /api/openapi — OpenAPI 3.0 description of the Ticketopia REST API. */
+/** GET /api/openapi - OpenAPI 3.0 description of the Ticketopia REST API. */
 export async function GET() {
   const spec = {
     openapi: "3.0.3",

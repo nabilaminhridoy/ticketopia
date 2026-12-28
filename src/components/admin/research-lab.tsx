@@ -118,7 +118,7 @@ export function ResearchLabClient({ scenarios, experiments }: { scenarios: Scena
               {scenarios.map((s) => {
                 const count = (JSON.parse(s.testCases) as unknown[]).length;
                 return (
-                  <option key={s.id} value={s.id}>{s.code} — {s.name} ({count} cases)</option>
+                  <option key={s.id} value={s.id}>{s.code} - {s.name} ({count} cases)</option>
                 );
               })}
             </Select>
@@ -129,9 +129,9 @@ export function ResearchLabClient({ scenarios, experiments }: { scenarios: Scena
           <div>
             <label className="mb-1.5 block text-sm font-medium text-slate-700">Method</label>
             <Select value={method} onChange={(e) => setMethod(e.target.value)}>
-              <option value="B1">B1 — identifier-only</option>
-              <option value="B2">B2 — capability-based</option>
-              <option value="B3">B3 — two-level + hybrid (proposed)</option>
+              <option value="B1">B1 - identifier-only</option>
+              <option value="B2">B2 - capability-based</option>
+              <option value="B3">B3 - two-level + hybrid (proposed)</option>
             </Select>
           </div>
           <Button onClick={run} disabled={running || !scenarioId}>
@@ -182,9 +182,9 @@ export function ResearchLabClient({ scenarios, experiments }: { scenarios: Scena
               })}
               <tr className="border-t border-slate-100">
                 <td className="py-2 font-medium">Cases evaluated</td>
-                <td className="py-2">{best.B1?.metrics.total ?? "—"}</td>
-                <td className="py-2">{best.B2?.metrics.total ?? "—"}</td>
-                <td className="py-2 font-semibold text-brand-700">{best.B3?.metrics.total ?? "—"}</td>
+                <td className="py-2">{best.B1?.metrics.total ?? "-"}</td>
+                <td className="py-2">{best.B2?.metrics.total ?? "-"}</td>
+                <td className="py-2 font-semibold text-brand-700">{best.B3?.metrics.total ?? "-"}</td>
               </tr>
             </tbody>
           </table>
@@ -201,7 +201,7 @@ export function ResearchLabClient({ scenarios, experiments }: { scenarios: Scena
       <section className="rounded-xl2 border border-slate-200 bg-surface shadow-card">
         <h2 className="border-b border-slate-100 px-5 py-3.5 text-sm font-semibold text-ink">Experiment history</h2>
         <div className="divide-y divide-slate-100">
-          {experiments.length === 0 && <p className="px-5 py-6 text-center text-sm text-slate-400">No experiments yet — run one above.</p>}
+          {experiments.length === 0 && <p className="px-5 py-6 text-center text-sm text-slate-400">No experiments yet - run one above.</p>}
           {experiments.map((e) => (
             <button
               key={e.id}
@@ -224,7 +224,7 @@ export function ResearchLabClient({ scenarios, experiments }: { scenarios: Scena
       {experiment && result && (
         <section className="rounded-xl2 border border-slate-200 bg-surface shadow-card">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3.5">
-            <h3 className="text-sm font-semibold text-ink">Per-case results — {experiment.code} ({experiment.method})</h3>
+            <h3 className="text-sm font-semibold text-ink">Per-case results - {experiment.code} ({experiment.method})</h3>
             <Button variant="outline" size="sm" onClick={exportJson}>
               <Download className="h-3.5 w-3.5" /> Export JSON (SYNTHETIC_SIMULATION)
             </Button>
@@ -259,7 +259,7 @@ export function ResearchLabClient({ scenarios, experiments }: { scenarios: Scena
           <Alert tone="gray" className="mx-5 mb-5">
             <span className="text-xs">
               Note: cases where ground truth is &quot;review&quot; can be answered by either &quot;review&quot; (ideal) or a conservative
-              &quot;reject&quot;. The B3 method routes them to manual review — the intended behaviour for gray areas.
+              &quot;reject&quot;. The B3 method routes them to manual review - the intended behaviour for gray areas.
             </span>
           </Alert>
         </section>

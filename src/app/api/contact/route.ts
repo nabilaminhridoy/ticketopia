@@ -4,7 +4,7 @@ import { z } from "zod";
 import { audit } from "@/server/audit";
 import { requireAdmin } from "@/server/auth";
 
-/** POST /api/contact — public contact form → support queue. */
+/** POST /api/contact - public contact form → support queue. */
 const postSchema = z.object({
   name: z.string().min(2).max(100),
   email: z.string().email().max(160),
@@ -23,7 +23,7 @@ export async function POST(req: Request) {
   });
 }
 
-/** PATCH /api/contact — admin updates support message status. */
+/** PATCH /api/contact - admin updates support message status. */
 const patchSchema = z.object({ id: z.string(), status: z.enum(["NEW", "READ", "ARCHIVED"]) });
 
 export async function PATCH(req: Request) {

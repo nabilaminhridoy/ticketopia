@@ -28,7 +28,7 @@ export default async function AdminProvidersPage() {
       </div>
 
       <Alert tone="amber" title="Never invent authorization">
-        Setting a provider to AUTHORIZED without verifiable evidence is prohibited — the engine refuses approvals without
+        Setting a provider to AUTHORIZED without verifiable evidence is prohibited - the engine refuses approvals without
         an evidence record, and manual decisions are stamped provenance MANUAL_REVIEW.
       </Alert>
 
@@ -61,7 +61,7 @@ export default async function AdminProvidersPage() {
                     {auth.evidence ? (
                       <p className="text-slate-600">Evidence: {auth.evidence.type} · <span className="font-mono">{auth.evidence.reference}</span> · verified by admin {auth.evidence.verifiedAt ? formatDateTime(auth.evidence.verifiedAt) : ""}</p>
                     ) : (
-                      <p className="font-semibold text-red-600">Missing evidence — engine will refuse approval</p>
+                      <p className="font-semibold text-red-600">Missing evidence - engine will refuse approval</p>
                     )}
                   </div>
                   <div className="space-y-1.5">
@@ -78,7 +78,7 @@ export default async function AdminProvidersPage() {
                   </div>
                 </div>
               ) : (
-                <p className="px-5 py-4 text-xs text-slate-500">No authorization record — resale is blocked until one exists with evidence.</p>
+                <p className="px-5 py-4 text-xs text-slate-500">No authorization record - resale is blocked until one exists with evidence.</p>
               )}
 
               <div className="border-t border-slate-100 px-5 py-3.5">

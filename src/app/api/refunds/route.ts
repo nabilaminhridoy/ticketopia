@@ -12,7 +12,7 @@ const schema = z.object({
   description: z.string().min(10).max(2000),
 });
 
-/** POST /api/refunds — buyer refund request (online copy only; multipart for video evidence). */
+/** POST /api/refunds - buyer refund request (online copy only; multipart for video evidence). */
 export async function POST(req: Request) {
   return handle(async () => {
     const ip = clientIp(req);
@@ -48,7 +48,7 @@ export async function POST(req: Request) {
   });
 }
 
-/** GET /api/refunds — my refund requests. */
+/** GET /api/refunds - my refund requests. */
 export async function GET() {
   return handle(async () => {
     const user = await requireUser();

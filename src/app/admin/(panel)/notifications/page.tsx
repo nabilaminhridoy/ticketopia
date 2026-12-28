@@ -21,7 +21,7 @@ export default async function AdminNotificationsPage() {
       <div>
         <h1 className="text-xl font-bold text-ink">Notifications</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Centralized Notification Management Service — delivery logs across IN_APP / EMAIL / SMS / PUSH channels.
+          Centralized Notification Management Service - delivery logs across IN_APP / EMAIL / SMS / PUSH channels.
           EMAIL/SMS/PUSH run in simulated mode until provider keys (SMTP / BD SMS gateway / FCM) are configured.
         </p>
       </div>
@@ -97,7 +97,7 @@ export default async function AdminNotificationsPage() {
                   <td className="py-2 font-medium">{l.channel}</td>
                   <td className="py-2">{l.target}</td>
                   <td className="py-2"><Badge tone={l.status === "SENT" ? "green" : l.status === "FAILED" ? "red" : "purple"}>{l.status}</Badge></td>
-                  <td className="py-2">{l.provider ?? "—"}</td>
+                  <td className="py-2">{l.provider ?? "-"}</td>
                   <td className="py-2">{l.attempts}</td>
                   <td className="py-2 text-slate-400">{timeAgo(l.createdAt)}</td>
                 </tr>

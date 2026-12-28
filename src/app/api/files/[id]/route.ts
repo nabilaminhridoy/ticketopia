@@ -4,7 +4,7 @@ import { verifyFileToken, streamFile, signFileToken } from "@/server/storage";
 import { prisma } from "@/lib/db";
 
 /**
- * GET /api/files/[id]?token=... — signed, short-lived private download.
+ * GET /api/files/[id]?token=... - signed, short-lived private download.
  * Ownership rules: owner, buyer of the transaction (digital deliverable), or admin.
  */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -40,7 +40,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   });
 }
 
-/** POST /api/files/[id] — issue a fresh signed URL for an owned file. */
+/** POST /api/files/[id] - issue a fresh signed URL for an owned file. */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   return handle(async () => {
     const { id } = await params;

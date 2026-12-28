@@ -8,7 +8,7 @@ export function DisputeActions({ disputeId }: { disputeId: string }) {
       <ActionDialog
         triggerLabel="Resolve for buyer"
         triggerVariant="primary"
-        title="Resolve dispute — buyer"
+        title="Resolve dispute - buyer"
         endpoint={base}
         submitLabel="Resolve"
         extra={{ kind: "dispute", disputeId, outcome: "RESOLVED_BUYER" }}
@@ -17,7 +17,7 @@ export function DisputeActions({ disputeId }: { disputeId: string }) {
       <ActionDialog
         triggerLabel="Resolve for seller"
         triggerVariant="outline"
-        title="Resolve dispute — seller"
+        title="Resolve dispute - seller"
         endpoint={base}
         submitLabel="Resolve & complete"
         extra={{ kind: "dispute", disputeId, outcome: "RESOLVED_SELLER" }}

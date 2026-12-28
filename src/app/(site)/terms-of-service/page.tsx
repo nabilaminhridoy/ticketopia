@@ -4,7 +4,7 @@ export const metadata = { title: "Terms of Service" };
 
 export default function TermsPage() {
   return (
-    <PageShell badge="Legal" title="Terms of Service" lead="Version 1.0 · Demonstration deployment — the text below defines the operational contract enforced by the platform.">
+    <PageShell badge="Legal" title="Terms of Service" lead="Version 1.0 · Demonstration deployment - the text below defines the operational contract enforced by the platform.">
       <Section title="1. What Ticketopia is">
         <P>
           Ticketopia operates an authorized secondary ticket resale marketplace. It facilitates transactions between

@@ -57,7 +57,7 @@ export default async function SellerListingsPage() {
                   wide
                   fields={[
                     { key: "title", label: "Listing title", type: "text", required: true, placeholder: "e.g. Dhaka → Chattogram Business Class" },
-                    { key: "resalePrice", label: "Resale price (৳) — must be ≤ official provider price", type: "number", required: true },
+                    { key: "resalePrice", label: "Resale price (৳) - must be ≤ official provider price", type: "number", required: true },
                     { key: "description", label: "Description", type: "textarea" },
                   ]}
                 />
@@ -71,7 +71,7 @@ export default async function SellerListingsPage() {
         </section>
       ) : (
         <Alert tone="blue" title="No listable tickets">
-          Submit tickets first — a ticket becomes listable when it is VERIFIED and the policy engine marks it ELIGIBLE.{" "}
+          Submit tickets first - a ticket becomes listable when it is VERIFIED and the policy engine marks it ELIGIBLE.{" "}
           <Link href="/user/dashboard/seller/tickets" className="font-semibold underline">Submit a ticket</Link>
         </Alert>
       )}
@@ -135,6 +135,6 @@ export default async function SellerListingsPage() {
 }
 
 function formatDateOnly(d: Date | null): string {
-  if (!d) return "—";
+  if (!d) return "-";
   return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 }

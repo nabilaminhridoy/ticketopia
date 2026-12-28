@@ -51,7 +51,7 @@ export async function processPayout(input: { payoutId: string; adminId: string; 
     case "PROCESS": {
       if (payout.status !== "ELIGIBLE") throw new BusinessError(`Cannot process payout in state ${payout.status}`);
       await prisma.sellerPayout.update({ where: { id: payout.id }, data: { status: "PROCESSING" } });
-      // Simulated payout provider — clearly labelled.
+      // Simulated payout provider - clearly labelled.
       const ok = Math.abs(new Prisma.Decimal(payout.amount).toNumber()) > 0;
       if (!ok) throw new BusinessError("Payout amount invalid");
       break;

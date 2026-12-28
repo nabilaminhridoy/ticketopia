@@ -1,5 +1,5 @@
 /* eslint-disable no-console */
-// Ticketopia demo seed — DEVELOPMENT/DEMO ONLY.
+// Ticketopia demo seed - DEVELOPMENT/DEMO ONLY.
 // Everything created here is synthetic and clearly labelled in the UI.
 import { PrismaClient, Prisma } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
@@ -187,7 +187,7 @@ async function main() {
   const providers: ProviderSpec[] = [
     {
       code: "GREENLINE", name: "Green Line Paribahan", categoryKey: "bus", authStatus: "AUTHORIZED", provenance: "SIMULATED",
-      evidence: { type: "AGREEMENT", reference: "GL-RA-2025-014", summary: "Resale intermediary agreement — intercity coach tickets, Bangladesh territory." },
+      evidence: { type: "AGREEMENT", reference: "GL-RA-2025-014", summary: "Resale intermediary agreement - intercity coach tickets, Bangladesh territory." },
       rules: { minDaysBeforeEvent: 1, requiresProviderEligibilityCheck: true, maxResaleDiscountPct: 15 },
       ticketBook: {
         "GL-8837421": { status: "VALID", holderMasked: "R*** A***", officialPrice: 1200, fields: { operator: "Green Line Paribahan", origin: "Dhaka", destination: "Chattogram", coachClass: "Business" } },
@@ -197,7 +197,7 @@ async function main() {
     },
     {
       code: "BRAILWAY", name: "Bangladesh Railway (simulated)", categoryKey: "train", authStatus: "CONDITIONAL", provenance: "SIMULATED",
-      evidence: { type: "PORTAL_RECORD", reference: "BR-PORTAL-55291", summary: "Rail e-ticket resale participation record — conditional on e-ticket verification and 2-day window." },
+      evidence: { type: "PORTAL_RECORD", reference: "BR-PORTAL-55291", summary: "Rail e-ticket resale participation record - conditional on e-ticket verification and 2-day window." },
       conditions: [ { key: "eticket_verified", label: "Ticket must be e-ticket verified", pass: true }, { key: "window_2_days", label: "Resale window ≥ 2 days before travel", pass: true } ],
       rules: { minDaysBeforeEvent: 2, requiresProviderEligibilityCheck: true, reissueRequired: false },
       ticketBook: {
@@ -215,7 +215,7 @@ async function main() {
     },
     {
       code: "AIRMOON", name: "AirMoon Domestic (simulated)", categoryKey: "flight", authStatus: "EXPIRED", provenance: "SIMULATED",
-      evidence: { type: "AGREEMENT", reference: "AM-RA-2024-002", summary: "Agreement expired — not renewed for 2026." },
+      evidence: { type: "AGREEMENT", reference: "AM-RA-2024-002", summary: "Agreement expired - not renewed for 2026." },
       effectiveFrom: new Date(now - 400 * D), effectiveTo: new Date(now - 35 * D),
       rules: { minDaysBeforeEvent: 3 },
       ticketBook: { "AM-3340991": { status: "VALID", holderMasked: "A*** B***", officialPrice: 6500, fields: { airline: "AirMoon", origin: "Dhaka", destination: "Jashore" } } },
@@ -228,7 +228,7 @@ async function main() {
     },
     {
       code: "CINEPLEX", name: "CinePlex Bangladesh (simulated)", categoryKey: "movie", authStatus: "AUTHORIZED", provenance: "SIMULATED",
-      evidence: { type: "AGREEMENT", reference: "CP-RA-2025-041", summary: "Cinema ticket resale agreement — selected multiplexes." },
+      evidence: { type: "AGREEMENT", reference: "CP-RA-2025-041", summary: "Cinema ticket resale agreement - selected multiplexes." },
       rules: { minDaysBeforeEvent: 0, requiresProviderEligibilityCheck: true },
       ticketBook: {
         "CP-9045210": { status: "VALID", holderMasked: "N*** J***", officialPrice: 450, fields: { cinema: "CinePlex Jamuna", movie: "Avatar: The Way of Water", screen: "Hall 3" } },
@@ -237,7 +237,7 @@ async function main() {
     },
     {
       code: "EVENTX", name: "EventX BD (simulated)", categoryKey: "event", authStatus: "REVOKED", provenance: "SIMULATED",
-      evidence: { type: "AGREEMENT", reference: "EX-RA-2025-003", summary: "Agreement revoked after organizer policy change — no resale permitted." },
+      evidence: { type: "AGREEMENT", reference: "EX-RA-2025-003", summary: "Agreement revoked after organizer policy change - no resale permitted." },
       rules: {},
       ticketBook: { "EX-1012233": { status: "VALID", holderMasked: "R*** A***", officialPrice: 3000, fields: { eventName: "Dhaka Music Fest", venue: "ICCB, Bashundhara", ticketType: "Regular" } } },
     },
@@ -356,7 +356,7 @@ async function main() {
     return listing;
   };
 
-  // Marketplace listings — a spread of categories, ticket types and prices
+  // Marketplace listings - a spread of categories, ticket types and prices
   const tBus1 = await mkTicket({ reference: "TKT-BUS-1001", categoryKey: "bus", providerCode: "GREENLINE", sellerId: seller.id, ticketType: "HARDCOPY",
     fields: { operator: "Green Line Paribahan", origin: "Dhaka", destination: "Chattogram", travelDate: new Date(now + 6 * D).toISOString(), departureTime: "07:30", seatInfo: "B-12, 13", coachClass: "Business" }, price: 1200, eventDate: new Date(now + 6 * D), scheduledEndHours: 2, secretRef: "GL-8837421" });
   await mkListing({ ticketId: tBus1.id, sellerId: seller.id, title: "Dhaka → Chattogram Business Class (Green Line)", description: "Front-row business class seats, morning departure from Arambagh. Handover at Banani or courier.", categoryKey: "bus", resale: 1100, official: 1200, featured: true });
@@ -376,19 +376,19 @@ async function main() {
 
   const tShip1 = await mkTicket({ reference: "TKT-SHP-3001", categoryKey: "ship", providerCode: "STARSHIP", sellerId: seller.id, ticketType: "HARDCOPY",
     fields: { operator: "Star Line", route: "Dhaka (Sadarghat) → Hularhat", cabinOrSeat: "Double Cabin Deck-2", departureDate: new Date(now + 10 * D).toISOString(), departureTime: "18:00" }, price: 2500, eventDate: new Date(now + 10 * D), scheduledEndHours: 6, secretRef: "SL-2210054" });
-  await mkListing({ ticketId: tShip1.id, sellerId: seller.id, title: "Star Line Launch — Double Cabin (Deck 2)", description: "Private double cabin, Sadarghat departure 6 PM. Face-to-face handover preferred.", categoryKey: "ship", resale: 2350, official: 2500 });
+  await mkListing({ ticketId: tShip1.id, sellerId: seller.id, title: "Star Line Launch - Double Cabin (Deck 2)", description: "Private double cabin, Sadarghat departure 6 PM. Face-to-face handover preferred.", categoryKey: "ship", resale: 2350, official: 2500 });
 
   const tMovie1 = await mkTicket({ reference: "TKT-MOV-4001", categoryKey: "movie", providerCode: "CINEPLEX", sellerId: seller.id, ticketType: "ONLINE_COPY",
     fields: { cinema: "CinePlex Jamuna", movie: "Avatar: The Way of Water", showDate: new Date(now + 2 * D).toISOString(), showTime: "19:15", seat: "J-7, J-8", screen: "Hall 3", pnr: "CP-9045210" }, price: 450, eventDate: new Date(now + 2 * D), scheduledEndHours: 3, secretRef: "CP-9045210" });
-  await mkListing({ ticketId: tMovie1.id, sellerId: seller.id, title: "CinePlex Jamuna — Avatar (2 seats J-7/8)", description: "Two adjacent seats for tomorrow evening show. E-ticket transfer.", categoryKey: "movie", resale: 420, official: 450, featured: true });
+  await mkListing({ ticketId: tMovie1.id, sellerId: seller.id, title: "CinePlex Jamuna - Avatar (2 seats J-7/8)", description: "Two adjacent seats for tomorrow evening show. E-ticket transfer.", categoryKey: "movie", resale: 420, official: 450, featured: true });
 
   const tMovie2 = await mkTicket({ reference: "TKT-MOV-4002", categoryKey: "movie", providerCode: "CINEPLEX", sellerId: seller.id, ticketType: "HARDCOPY",
     fields: { cinema: "CinePlex Bashundhara", movie: "Toofan", showDate: new Date(now + 3 * D).toISOString(), showTime: "16:45", seat: "H-14", screen: "Hall 1", pnr: "CP-9045211" }, price: 380, eventDate: new Date(now + 3 * D), scheduledEndHours: 3, secretRef: "CP-9045211" });
-  await mkListing({ ticketId: tMovie2.id, sellerId: seller.id, title: "CinePlex Bashundhara — Toofan (H-14)", description: "Single seat, hardcopy. Handover near Bashundhara Gate.", categoryKey: "movie", resale: 350, official: 380 });
+  await mkListing({ ticketId: tMovie2.id, sellerId: seller.id, title: "CinePlex Bashundhara - Toofan (H-14)", description: "Single seat, hardcopy. Handover near Bashundhara Gate.", categoryKey: "movie", resale: 350, official: 380 });
 
   const tPark1 = await mkTicket({ reference: "TKT-PRK-5001", categoryKey: "park", providerCode: "DREAMLAND", sellerId: seller.id, ticketType: "ONLINE_COPY",
     fields: { parkName: "DreamLand Park", visitDate: new Date(now + 7 * D).toISOString(), sessionType: "Full-day Entry", sessionEndTime: "20:00", pnr: "DL-5560771" }, price: 900, eventDate: new Date(now + 7 * D), scheduledEndHours: 2, secretRef: "DL-5560771" });
-  await mkListing({ ticketId: tPark1.id, sellerId: seller.id, title: "DreamLand Park — Full-day Entry Pass", description: "Weekend full-day pass. Name-change transfer handled by park API.", categoryKey: "park", resale: 850, official: 900, featured: true });
+  await mkListing({ ticketId: tPark1.id, sellerId: seller.id, title: "DreamLand Park - Full-day Entry Pass", description: "Weekend full-day pass. Name-change transfer handled by park API.", categoryKey: "park", resale: 850, official: 900, featured: true });
 
   // Tickets that demonstrate blocked states (no listing)
   await mkTicket({ reference: "TKT-FLT-6001", categoryKey: "flight", providerCode: "AIRMOON", sellerId: seller.id, ticketType: "ONLINE_COPY",

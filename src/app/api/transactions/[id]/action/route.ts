@@ -20,7 +20,7 @@ const schema = z.object({
 });
 
 /**
- * POST /api/transactions/[id]/action — workflow mutations on a transaction.
+ * POST /api/transactions/[id]/action - workflow mutations on a transaction.
  * Every action re-checks role + ownership server-side.
  */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {

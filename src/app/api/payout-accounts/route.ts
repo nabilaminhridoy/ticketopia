@@ -12,7 +12,7 @@ const schema = z.object({
   branchCode: z.string().max(20).optional(),
 });
 
-/** POST /api/payout-accounts — add a payout account (verification pending). */
+/** POST /api/payout-accounts - add a payout account (verification pending). */
 export async function POST(req: Request) {
   return handle(async () => {
     const user = await requireUser();
@@ -38,7 +38,7 @@ export async function POST(req: Request) {
   });
 }
 
-/** GET /api/payout-accounts — list own accounts. */
+/** GET /api/payout-accounts - list own accounts. */
 export async function GET() {
   return handle(async () => {
     const user = await requireUser();

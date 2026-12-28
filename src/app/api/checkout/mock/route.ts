@@ -14,7 +14,7 @@ const schema = z.object({
 });
 
 /**
- * POST /api/checkout/mock — MOCK GATEWAY ONLY (sandbox).
+ * POST /api/checkout/mock - MOCK GATEWAY ONLY (sandbox).
  * Simulates the gateway redirect outcome the user chose on the mock checkout page.
  * This endpoint refuses to operate when PAYMENT_MODE=live, so a mock response can
  * never masquerade as a real bKash/SSLCommerz confirmation.

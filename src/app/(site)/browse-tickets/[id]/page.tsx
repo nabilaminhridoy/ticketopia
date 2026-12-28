@@ -75,7 +75,7 @@ export default async function TicketDetailPage({ params }: Props) {
             </div>
           )}
 
-          {/* Ticket attributes — public fields only */}
+          {/* Ticket attributes - public fields only */}
           <div className="mt-5 rounded-xl2 border border-slate-200 bg-surface shadow-card">
             <div className="border-b border-slate-100 px-5 py-3.5">
               <h2 className="text-sm font-semibold text-ink">Ticket details</h2>
@@ -113,10 +113,10 @@ export default async function TicketDetailPage({ params }: Props) {
               <h2 className="text-sm font-semibold text-ink">Authorization & verification record</h2>
             </div>
             <div className="space-y-3 px-5 py-4 text-sm">
-              <Row k="Level 1 — Platform authorization" v={listing.ticket.provider.name} status={listing.ticket.eligibility?.providerAuthPassed ? "AUTHORIZED" : "REQUIRES_REVIEW"} />
-              <Row k="Level 2 — Ticket eligibility" v={listing.ticket.eligibility?.overall ?? "UNDETERMINED"} status={listing.ticket.eligibility?.overall ?? "UNDETERMINED"} />
-              <Row k="Seller authority" v={verification?.sellerAuthorityStatus ?? "—"} status={verification?.sellerAuthorityStatus ?? "PENDING"} />
-              <Row k="Price verification" v={`${listing.priceVerificationStatus} · ref ${listing.officialPriceRef ?? "—"}`} status={listing.priceVerificationStatus} />
+              <Row k="Level 1 - Platform authorization" v={listing.ticket.provider.name} status={listing.ticket.eligibility?.providerAuthPassed ? "AUTHORIZED" : "REQUIRES_REVIEW"} />
+              <Row k="Level 2 - Ticket eligibility" v={listing.ticket.eligibility?.overall ?? "UNDETERMINED"} status={listing.ticket.eligibility?.overall ?? "UNDETERMINED"} />
+              <Row k="Seller authority" v={verification?.sellerAuthorityStatus ?? "-"} status={verification?.sellerAuthorityStatus ?? "PENDING"} />
+              <Row k="Price verification" v={`${listing.priceVerificationStatus} · ref ${listing.officialPriceRef ?? "-"}`} status={listing.priceVerificationStatus} />
               <Row k="Decision provenance" v={verification?.mode === "MANUAL" ? "MANUAL_REVIEW" : "SIMULATED"} status="SIMULATED" />
               <Row k="Policy version" v={verification?.policyVersion ?? "v1"} status="APPROVED" />
             </div>
@@ -167,7 +167,7 @@ export default async function TicketDetailPage({ params }: Props) {
                 <p className="text-center text-sm font-medium text-slate-500">This listing is {listing.status.toLowerCase()} and not purchasable.</p>
               ) : isOwn ? (
                 <Link href="/user/dashboard/seller/listings" className="block rounded-xl bg-surface px-4 py-3 text-center text-sm font-semibold text-ink hover:bg-surface">
-                  This is your listing — manage it
+                  This is your listing - manage it
                 </Link>
               ) : user ? (
                 <BuyButton listingId={listing.id} disabled={!user.emailVerifiedAt} disabledReason="Verify your email before purchasing." />
@@ -181,7 +181,7 @@ export default async function TicketDetailPage({ params }: Props) {
               <ul className="space-y-1.5 text-[11px] text-slate-500">
                 <li className="flex gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-emerald-500" /> Payout held until completion rules pass</li>
                 <li className="flex gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-emerald-500" /> Dispute any transaction until 24h after the scheduled end</li>
-                <li className="flex gap-1.5"><Info className="h-3.5 w-3.5 text-brand-500" /> Eligibility is policy-dependent — see <Link href="/refund-policy" className="underline">refund policy</Link></li>
+                <li className="flex gap-1.5"><Info className="h-3.5 w-3.5 text-brand-500" /> Eligibility is policy-dependent - see <Link href="/refund-policy" className="underline">refund policy</Link></li>
               </ul>
             </div>
           </div>
@@ -211,7 +211,7 @@ function Row({ k, v, status }: { k: string; v: string; status: string }) {
 }
 
 function formatFieldValue(v: unknown, type: string): string {
-  if (v === undefined || v === null || v === "") return "—";
+  if (v === undefined || v === null || v === "") return "-";
   if (type === "date") {
     const d = new Date(String(v));
     return Number.isNaN(d.getTime()) ? String(v) : formatDate(d);

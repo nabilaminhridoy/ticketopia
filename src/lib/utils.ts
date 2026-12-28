@@ -21,21 +21,21 @@ export function maskEmail(email: string): string {
 }
 
 export function maskPhone(phone?: string | null): string {
-  if (!phone) return "—";
+  if (!phone) return "-";
   const digits = phone.replace(/\D/g, "");
   if (digits.length < 6) return "***";
   return `${digits.slice(0, 3)}****${digits.slice(-3)}`;
 }
 
 export function maskTail(value?: string | null, visible = 3): string {
-  if (!value) return "—";
+  if (!value) return "-";
   const v = value.replace(/\s+/g, "");
   if (v.length <= visible) return "*".repeat(v.length);
   return `${"*".repeat(Math.max(2, v.length - visible))}${v.slice(-visible)}`;
 }
 
 export function formatDateTime(d?: Date | string | null): string {
-  if (!d) return "—";
+  if (!d) return "-";
   const date = typeof d === "string" ? new Date(d) : d;
   return date.toLocaleString("en-GB", {
     day: "2-digit", month: "short", year: "numeric",
@@ -44,13 +44,13 @@ export function formatDateTime(d?: Date | string | null): string {
 }
 
 export function formatDate(d?: Date | string | null): string {
-  if (!d) return "—";
+  if (!d) return "-";
   const date = typeof d === "string" ? new Date(d) : d;
   return date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 }
 
 export function timeAgo(d?: Date | string | null): string {
-  if (!d) return "—";
+  if (!d) return "-";
   const date = typeof d === "string" ? new Date(d) : d;
   const diff = Date.now() - date.getTime();
   const mins = Math.floor(diff / 60000);

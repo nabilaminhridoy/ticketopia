@@ -10,7 +10,7 @@ const reviewSchema = z.object({
   notes: z.string().max(1000).optional(),
 });
 
-/** GET /api/admin/tickets — verification queue with full decision context. */
+/** GET /api/admin/tickets - verification queue with full decision context. */
 export async function GET(req: Request) {
   return handle(async () => {
     await requireAdmin();
@@ -33,7 +33,7 @@ export async function GET(req: Request) {
   });
 }
 
-/** POST /api/admin/tickets — manual review decision. */
+/** POST /api/admin/tickets - manual review decision. */
 export async function POST(req: Request) {
   return handle(async () => {
     const admin = await requireAdmin();

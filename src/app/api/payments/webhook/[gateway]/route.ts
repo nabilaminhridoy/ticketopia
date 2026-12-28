@@ -13,7 +13,7 @@ const payloadSchema = z.object({
 });
 
 /**
- * POST /api/payments/webhook/[gateway] — provider webhook receiver.
+ * POST /api/payments/webhook/[gateway] - provider webhook receiver.
  * Signature-verified; replay/duplicate-safe (status DUPLICATE recorded);
  * failed verification is stored and rejected. Notifications never roll back payments.
  */

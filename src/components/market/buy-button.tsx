@@ -27,10 +27,10 @@ export function BuyButton({ listingId, disabled, disabledReason }: { listingId: 
         setLoading(false);
         return;
       }
-      push("info", "Purchase created — redirecting to secure checkout…");
+      push("info", "Purchase created - redirecting to secure checkout…");
       router.push(json.data.checkoutUrl);
     } catch {
-      setError("Network error — please try again");
+      setError("Network error - please try again");
       setLoading(false);
     }
   }

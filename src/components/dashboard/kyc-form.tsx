@@ -55,7 +55,7 @@ export function KycForm({ rejected }: { rejected?: boolean }) {
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      {rejected && <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">Your previous submission was rejected — please provide clearer document images.</p>}
+      {rejected && <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">Your previous submission was rejected - please provide clearer document images.</p>}
       {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Document type" required>

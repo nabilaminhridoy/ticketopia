@@ -56,7 +56,7 @@ function ResetPasswordForm() {
       <h1 className="text-xl font-bold text-ink">Reset Password</h1>
       <p className="mt-1 text-sm text-slate-400">
         {stage === "request"
-          ? "Enter your account email — we will send a 6-digit reset code (simulated email mode writes it to the server log)."
+          ? "Enter your account email - we will send a 6-digit reset code (simulated email mode writes it to the server log)."
           : "Enter the 6-digit code and your new password."}
       </p>
       {error && <Alert tone="red" className="mt-4">{error}</Alert>}

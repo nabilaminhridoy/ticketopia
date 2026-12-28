@@ -8,7 +8,7 @@ import { notify } from "@/server/notifications";
 import { audit } from "@/server/audit";
 import { idempotencyKeyFor } from "@/server/policy/engine";
 
-/** Buyer requests an ordinary ticket-price refund — Online Copy transactions only. */
+/** Buyer requests an ordinary ticket-price refund - Online Copy transactions only. */
 export async function requestRefund(input: {
   transactionId: string;
   requesterId: string;
@@ -22,7 +22,7 @@ export async function requestRefund(input: {
   if (!txn || txn.buyerId !== input.requesterId) throw new BusinessError("Transaction not found", { status: 404 });
 
   if (txn.ticketType !== "ONLINE_COPY") {
-    throw new BusinessError("Ordinary ticket-price refunds apply to Online Copy transactions only. Ticketopia does not collect the seller's ticket price for hardcopy sales — please use the dispute flow instead.", { code: "REFUND_TYPE_NOT_ELIGIBLE" });
+    throw new BusinessError("Ordinary ticket-price refunds apply to Online Copy transactions only. Ticketopia does not collect the seller's ticket price for hardcopy sales - please use the dispute flow instead.", { code: "REFUND_TYPE_NOT_ELIGIBLE" });
   }
   if (["CANCELLED"].includes(txn.status)) throw new BusinessError("Transaction is cancelled");
 

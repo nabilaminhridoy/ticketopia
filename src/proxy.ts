@@ -26,7 +26,13 @@ function api(req: NextRequest, host: string, isApi: boolean) {
   let res: NextResponse;
   if (req.method === "OPTIONS") res = new NextResponse(null, { status: 204 });
   else if (isApi) res = NextResponse.next();
-  else res = NextResponse.rewrite(new URL((pathname === "/" ? "/api/health" : `/api${pathname}`) + search, req.url));
+  else if (pathname === "/") {
+    // The API host's own landing page
+    res = new NextResponse(
+      '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ticketopia - API</title></head><body><h1>Ticketopia - API</h1><p><a href="/health">Health</a> | <a href="/openapi">API description</a></p></body></html>',
+      { headers: { "Content-Type": "text/html; charset=utf-8" } }
+    );
+  } else res = NextResponse.rewrite(new URL(`/api${pathname}${search}`, req.url));
 
   if (allowed) {
     res.headers.set("Access-Control-Allow-Origin", origin);

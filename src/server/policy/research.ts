@@ -1,4 +1,4 @@
-// Research Lab evaluation core — PURE functions (no DB) so they are unit-testable.
+// Research Lab evaluation core - PURE functions (no DB) so they are unit-testable.
 // B1: identifier-only verification
 // B2: capability-based authorization
 // B3: proposed two-level authorization + hybrid verification
@@ -139,7 +139,7 @@ export function decideB3(c: ResearchCase): MethodDecision {
   // Fraud screen
   if (c.ticket.isFraudulent) return mk("review", ["fraud_indicators_detected_routed_to_manual_review"], true);
 
-  // Technical capability is necessary but NOT sufficient — it only enables execution.
+  // Technical capability is necessary but NOT sufficient - it only enables execution.
   if (!c.provider.adapterCapable) {
     return mk("review", ["commercial_permission_ok_but_transfer_capability_unavailable"], true);
   }

@@ -27,7 +27,7 @@ export default async function AdminListingsPage() {
       <div>
         <h1 className="text-xl font-bold text-ink">Listings</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Approval re-verifies eligibility, price verification and the price policy server-side — approvals cannot bypass
+          Approval re-verifies eligibility, price verification and the price policy server-side - approvals cannot bypass
           the policy engine.
         </p>
       </div>
@@ -51,8 +51,8 @@ export default async function AdminListingsPage() {
                 <span>resale <strong className="text-ink">{bdt(l.resalePrice)}</strong></span>
                 <span>official <strong className="text-ink">{bdt(l.officialPrice)}</strong></span>
                 <Badge tone={l.priceVerificationStatus === "VERIFIED" ? "green" : "amber"}>price {l.priceVerificationStatus.toLowerCase()}</Badge>
-                <Badge tone={l.ticket.eligibility?.overall === "ELIGIBLE" ? "green" : "red"}>eligibility {l.ticket.eligibility?.overall ?? "—"}</Badge>
-                <span className="text-slate-400">ref {l.officialPriceRef ?? "—"} · verified {l.officialPriceVerifiedAt ? formatDate(l.officialPriceVerifiedAt) : "—"}</span>
+                <Badge tone={l.ticket.eligibility?.overall === "ELIGIBLE" ? "green" : "red"}>eligibility {l.ticket.eligibility?.overall ?? "-"}</Badge>
+                <span className="text-slate-400">ref {l.officialPriceRef ?? "-"} · verified {l.officialPriceVerifiedAt ? formatDate(l.officialPriceVerifiedAt) : "-"}</span>
                 <ModerationActions listingId={l.id} />
               </div>
             </div>

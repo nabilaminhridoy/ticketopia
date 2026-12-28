@@ -61,8 +61,8 @@ export default async function AdminVerificationPage() {
                   <div className="space-y-2 text-xs">
                     <p className="font-semibold uppercase tracking-wide text-slate-400">Pipeline evidence</p>
                     <div className="flex flex-wrap gap-1.5">
-                      <Badge tone={v?.providerAuthStatus === "AUTHORIZED" ? "green" : "amber"}>auth: {v?.providerAuthStatus ?? "—"}</Badge>
-                      <Badge tone={t.eligibility?.overall === "ELIGIBLE" ? "green" : "amber"}>eligibility: {t.eligibility?.overall ?? "—"}</Badge>
+                      <Badge tone={v?.providerAuthStatus === "AUTHORIZED" ? "green" : "amber"}>auth: {v?.providerAuthStatus ?? "-"}</Badge>
+                      <Badge tone={t.eligibility?.overall === "ELIGIBLE" ? "green" : "amber"}>eligibility: {t.eligibility?.overall ?? "-"}</Badge>
                       <Badge tone={t.sellerAuthority?.status === "CONFIRMED" ? "green" : "amber"}>authority: {t.sellerAuthority?.status ?? "MISSING"}</Badge>
                       <Badge tone={(t.fraudCheck?.score ?? 0) >= 30 ? "red" : "green"}>risk {t.fraudCheck?.score ?? v?.riskScore ?? 0}</Badge>
                       {v?.duplicateOfTicketId && <Badge tone="red">duplicate</Badge>}
@@ -80,7 +80,7 @@ export default async function AdminVerificationPage() {
                       </div>
                     )}
                     {evidence.providerAuthorization && (
-                      <p className="text-slate-400">provenance: {String((evidence.providerAuthorization as Record<string, unknown>).provenance ?? "—")}</p>
+                      <p className="text-slate-400">provenance: {String((evidence.providerAuthorization as Record<string, unknown>).provenance ?? "-")}</p>
                     )}
                   </div>
                   <div className="flex items-start justify-end">

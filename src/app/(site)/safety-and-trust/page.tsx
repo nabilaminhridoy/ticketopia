@@ -8,7 +8,7 @@ export default function SafetyPage() {
     <PageShell
       badge="Safety & trust"
       title="Safety and Trust"
-      lead="Ticketopia protects buyers and sellers with explicit, auditable rules — from private ticket storage to payout holds during disputes."
+      lead="Ticketopia protects buyers and sellers with explicit, auditable rules - from private ticket storage to payout holds during disputes."
     >
       <div className="grid gap-5 sm:grid-cols-2">
         {[
@@ -29,9 +29,9 @@ export default function SafetyPage() {
 
       <Section title="Safe handover guidance (hardcopy)">
         <LI items={[
-          "Meet at busy public places — mall entrances, metro stations, branded coffee shops. Never share home addresses; the platform only stores a location hint.",
+          "Meet at busy public places - mall entrances, metro stations, branded coffee shops. Never share home addresses; the platform only stores a location hint.",
           "Inspect the physical ticket against the listing details before paying the seller directly.",
-          "Use courier COD where the operator supports it — the courier fee is recorded separately from the ticket price.",
+          "Use courier COD where the operator supports it - the courier fee is recorded separately from the ticket price.",
           "Confirm receipt in your dashboard so the seller's payout path can proceed; if anything is wrong, raise a dispute immediately.",
         ]} />
       </Section>
@@ -41,7 +41,7 @@ export default function SafetyPage() {
           "Does not store raw passwords, OTPs, gateway secrets or full identity documents in logs.",
           "Does not forward the seller's original e-ticket when the provider requires transfer or reissue.",
           "Does not record a seller's ticket price as platform revenue when the buyer paid the seller directly.",
-          "Does not perform continuous location tracking — location is requested only for a specific feature, with consent.",
+          "Does not perform continuous location tracking - location is requested only for a specific feature, with consent.",
           "Does not auto-complete a transaction while an active dispute exists.",
         ]} />
       </Section>

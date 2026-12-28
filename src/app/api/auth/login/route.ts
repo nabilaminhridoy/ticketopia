@@ -18,7 +18,7 @@ export async function POST(req: Request) {
     rateLimit(`login-account:${input.email.toLowerCase()}`, 10, 900000); // per account, whatever the IP
     const user = await prisma.user.findUnique({ where: { email: input.email.toLowerCase() } });
 
-    // Uniform failure — do not leak whether the email exists.
+    // Uniform failure - do not leak whether the email exists.
     const valid = user ? await verifyPassword(input.password, user.passwordHash) : false;
     if (!user || !valid) throw new BusinessError("Invalid email or password", { status: 401 });
 

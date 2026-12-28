@@ -95,7 +95,7 @@ export default async function SellerTicketsPage() {
                       <td className="px-4 py-3 text-xs">{t.ticketType === "HARDCOPY" ? "Hardcopy" : "E-ticket"}</td>
                       <td className="px-4 py-3 text-xs">{formatDate(t.eventDate)}</td>
                       <td className="px-4 py-3"><StatusBadge status={t.status} /></td>
-                      <td className="px-4 py-3">{t.eligibility ? <StatusBadge status={t.eligibility.overall} /> : <span className="text-xs text-slate-400">—</span>}</td>
+                      <td className="px-4 py-3">{t.eligibility ? <StatusBadge status={t.eligibility.overall} /> : <span className="text-xs text-slate-400">-</span>}</td>
                       <td className="px-4 py-3">
                         {t.listing ? (
                           <Link href={`/browse-tickets/${t.listing.id}`} className="text-xs font-semibold text-brand-600 hover:underline">

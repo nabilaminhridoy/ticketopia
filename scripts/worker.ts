@@ -1,5 +1,5 @@
 /* eslint-disable no-console */
-// Ticketopia background worker — DB-backed job queue runner.
+// Ticketopia background worker - DB-backed job queue runner.
 // Documented deviation: no Redis in this environment; the same Job model carries
 // idempotency keys, retries and history, and in production the transport swaps to
 // BullMQ without touching business services.

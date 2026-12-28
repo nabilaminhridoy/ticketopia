@@ -47,7 +47,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       </div>
       {sellerProfile?.status === "SUBMITTED" && (
         <div className="sticky bottom-0 border-t border-amber-200 bg-amber-50 px-4 py-2.5 text-center text-xs text-amber-800">
-          Your seller identity verification is under review — selling unlocks once approved.
+          Your seller identity verification is under review - selling unlocks once approved.
         </div>
       )}
     </div>

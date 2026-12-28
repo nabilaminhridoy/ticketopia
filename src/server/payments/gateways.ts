@@ -37,7 +37,7 @@ export function gatewayFor(name: GatewayName): PaymentGateway {
 }
 
 /**
- * Mock gateway — deterministic sandbox behaviour for development and demos.
+ * Mock gateway - deterministic sandbox behaviour for development and demos.
  * Success/failure is driven by an explicit user action on the internal checkout
  * page, never by silent auto-success in the payment path itself.
  */
@@ -74,7 +74,7 @@ class BkashGateway implements PaymentGateway {
 
   private requireCreds() {
     if (!process.env.BKASH_APP_KEY || !process.env.BKASH_APP_SECRET || !process.env.BKASH_USERNAME || !process.env.BKASH_PASSWORD) {
-      throw new BusinessError("bKash credentials are not configured. Set BKASH_* environment variables — the platform will not fabricate gateway responses.", { code: "GATEWAY_UNCONFIGURED" });
+      throw new BusinessError("bKash credentials are not configured. Set BKASH_* environment variables - the platform will not fabricate gateway responses.", { code: "GATEWAY_UNCONFIGURED" });
     }
   }
 

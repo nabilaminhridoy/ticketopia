@@ -16,7 +16,7 @@ export default function ContactPage() {
         <div className="space-y-4">
           {[
             { icon: Mail, t: "Email", d: "support@ticketopia.dev" },
-            { icon: MessageSquare, t: "Disputes & refunds", d: "Include the transaction code (TRX-…) — decisions are traceable end-to-end." },
+            { icon: MessageSquare, t: "Disputes & refunds", d: "Include the transaction code (TRX-…) - decisions are traceable end-to-end." },
             { icon: MapPin, t: "Office", d: "Dhaka, Bangladesh" },
           ].map((c) => (
             <div key={c.t} className="rounded-xl2 border border-slate-200 bg-surface p-5 shadow-card">

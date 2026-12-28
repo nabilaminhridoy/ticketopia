@@ -11,7 +11,7 @@ const patchSchema = z.object({
   role: z.enum(["USER", "ADMIN", "SUPER_ADMIN"]).optional(),
 });
 
-/** GET /api/admin/users — user directory with KYC/seller status. */
+/** GET /api/admin/users - user directory with KYC/seller status. */
 export async function GET(req: Request) {
   return handle(async () => {
     await requireAdmin();
@@ -32,7 +32,7 @@ export async function GET(req: Request) {
   });
 }
 
-/** PATCH /api/admin/users — suspend/activate, change role (SUPER_ADMIN only for roles). */
+/** PATCH /api/admin/users - suspend/activate, change role (SUPER_ADMIN only for roles). */
 export async function PATCH(req: Request) {
   return handle(async () => {
     const admin = await requireAdmin();

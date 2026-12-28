@@ -69,7 +69,7 @@ export function ActionDialog({
         setLoading(false);
         return;
       }
-      push("success", `${submitLabel} — success`);
+      push("success", `${submitLabel} - success`);
       setOpen(false);
       router.refresh();
     } catch {

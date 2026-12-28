@@ -266,10 +266,10 @@ export async function executeDigitalDelivery(txnId: string, actorId: string) {
   });
 
   if (!result.success) {
-    throw new BusinessError(`Provider could not ${needsReissue ? "reissue" : "transfer"} the ticket: ${result.error}. Delivery withheld — the seller's original ticket is never forwarded when provider approval is required.`);
+    throw new BusinessError(`Provider could not ${needsReissue ? "reissue" : "transfer"} the ticket: ${result.error}. Delivery withheld - the seller's original ticket is never forwarded when provider approval is required.`);
   }
 
-  // Persist a transfer/reissue artefact (a synthetic document key — real integrations
+  // Persist a transfer/reissue artefact (a synthetic document key - real integrations
   // would store the provider-issued PDF here).
   const artefactKey = `transferred/${txn.code}/${result.newTicketRef ?? result.operationRef}.txt`;
   const file = await prisma.fileObject.create({

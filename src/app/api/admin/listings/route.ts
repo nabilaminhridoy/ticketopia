@@ -18,7 +18,7 @@ const providerSchema = z.object({
   status: z.enum(["ACTIVE", "INACTIVE"]).optional(),
 });
 
-/** GET /api/admin/listings — moderation queue + provider registry. */
+/** GET /api/admin/listings - moderation queue + provider registry. */
 export async function GET(req: Request) {
   return handle(async () => {
     await requireAdmin();
@@ -46,7 +46,7 @@ export async function GET(req: Request) {
   });
 }
 
-/** POST /api/admin/listings — moderate a listing OR update provider authorization/policy. */
+/** POST /api/admin/listings - moderate a listing OR update provider authorization/policy. */
 export async function POST(req: Request) {
   return handle(async () => {
     const admin = await requireAdmin();

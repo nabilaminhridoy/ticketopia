@@ -7,7 +7,7 @@ export default function HowItWorksPage() {
     <PageShell
       badge="Process"
       title="How It Works"
-      lead="Ticketopia is an authorized secondary ticket resale marketplace — not a primary booking platform. Tickets only reach the marketplace after the provider authorizes resale and the individual ticket proves eligible."
+      lead="Ticketopia is an authorized secondary ticket resale marketplace - not a primary booking platform. Tickets only reach the marketplace after the provider authorizes resale and the individual ticket proves eligible."
     >
       <Section title="1. Every listing starts with provider authorization">
         <P>
@@ -36,12 +36,12 @@ export default function HowItWorksPage() {
           "Submit tickets with documents; the engine evaluates each one and records a transparent decision.",
           "Price your ticket: 0 < price ≤ official provider price, with the official price verified through the provider adapter (simulated providers are clearly labelled).",
           "Fulfill the sale: face-to-face handover at a safe public place, courier with COD where supported, or provider-approved transfer/reissue for e-tickets.",
-          "Selling is free — the buyer pays the platform fee.",
+          "Selling is free - the buyer pays the platform fee.",
         ]} />
       </Section>
       <Section title="4. Buying">
         <LI items={[
-          "Browse listings that have cleared both authorization levels — every listing shows its verification provenance.",
+          "Browse listings that have cleared both authorization levels - every listing shows its verification provenance.",
           "E-tickets: pay the resale price + platform fee online; the ticket is delivered after provider-approved transfer or reissue.",
           "Hardcopy tickets: pay the platform fee online and the ticket price directly to the seller at handover.",
           "After fulfillment, a 24-hour grace window follows the scheduled journey end. If nothing goes wrong, the transaction auto-completes; disputes hold payouts immediately.",

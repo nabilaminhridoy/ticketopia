@@ -1,4 +1,4 @@
-// Ticketopia — Prisma schema
+// Ticketopia - Prisma schema
 // PostgreSQL. Status fields are strings constrained by constant maps in src/lib/enums.ts.
 
 generator client {

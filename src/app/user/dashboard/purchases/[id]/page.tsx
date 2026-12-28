@@ -60,7 +60,7 @@ export default async function PurchaseDetailPage({ params, searchParams }: Props
         </div>
       </div>
 
-      {sp.payment === "failed" && <Alert tone="red" title="Payment failed">The payment was not completed. The transaction was cancelled — you can start a new purchase.</Alert>}
+      {sp.payment === "failed" && <Alert tone="red" title="Payment failed">The payment was not completed. The transaction was cancelled - you can start a new purchase.</Alert>}
       {sp.payment === "cancelled" && <Alert tone="amber" title="Payment cancelled">You cancelled the payment. The transaction was closed.</Alert>}
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
@@ -75,7 +75,7 @@ export default async function PurchaseDetailPage({ params, searchParams }: Props
               <Row k="Buyer total" v={bdt(txn.buyerTotal)} bold />
               {txn.ticketType === "HARDCOPY" && (
                 <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                  Hardcopy: the ticket price is settled <strong>directly with the seller</strong> at handover — it is not collected, held or refunded by Ticketopia.
+                  Hardcopy: the ticket price is settled <strong>directly with the seller</strong> at handover - it is not collected, held or refunded by Ticketopia.
                 </p>
               )}
             </div>
@@ -105,7 +105,7 @@ export default async function PurchaseDetailPage({ params, searchParams }: Props
                   <div key={p.id} className="flex items-center justify-between px-5 py-3">
                     <div>
                       <p className="text-sm font-medium text-ink">{p.kind.replaceAll("_", " ")} · {bdt(p.amount)}</p>
-                      <p className="text-xs text-slate-400">{p.gateway} · {p.method ?? "method pending"} · ref {p.gatewayRef ?? "—"} · {p.mode}</p>
+                      <p className="text-xs text-slate-400">{p.gateway} · {p.method ?? "method pending"} · ref {p.gatewayRef ?? "-"} · {p.mode}</p>
                     </div>
                     <StatusBadge status={p.status} />
                   </div>
@@ -141,7 +141,7 @@ export default async function PurchaseDetailPage({ params, searchParams }: Props
                     <a href={apiUrl(`/api/files/${digitalFile}`)} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 hover:underline">
                       <Download className="h-3.5 w-3.5" /> Download ticket ({txn.fulfillment.downloadCount} downloads)
                     </a>
-                    <p className="mt-1 text-[10px] text-brand-600/70">Delivered only after provider-approved transfer/reissue — never a forwarded original.</p>
+                    <p className="mt-1 text-[10px] text-brand-600/70">Delivered only after provider-approved transfer/reissue - never a forwarded original.</p>
                   </div>
                 )}
               </div>
@@ -172,7 +172,7 @@ export default async function PurchaseDetailPage({ params, searchParams }: Props
                   </div>
                   <p className="mt-1 text-xs text-slate-600">{r.description}</p>
                   {r.refundTxns.map((rt) => (
-                    <p key={rt.id} className="mt-1 text-xs text-slate-500">Refund txn {rt.gatewayRef ?? "—"}: {rt.status} · {bdt(rt.amount)} via {rt.gateway}</p>
+                    <p key={rt.id} className="mt-1 text-xs text-slate-500">Refund txn {rt.gatewayRef ?? "-"}: {rt.status} · {bdt(rt.amount)} via {rt.gateway}</p>
                   ))}
                 </div>
               ))}
