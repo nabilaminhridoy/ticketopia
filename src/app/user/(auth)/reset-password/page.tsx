@@ -11,7 +11,7 @@ import { KeyRound, Loader2 } from "lucide-react";
 
 function ResetPasswordForm() {
   const [stage, setStage] = React.useState<"request" | "reset">("reset");
-  const [email, setEmail] = React.useState(useSearchParams().get("email") ?? "");
+  const [email, setEmail] = React.useState(useSearchParams().get("id") ?? "");
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const router = useRouter();
@@ -23,7 +23,7 @@ function ResetPasswordForm() {
     const res = await apiFetch("/api/auth/forgot-password", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ identifier: email }),
     });
     const json = await res.json();
     setLoading(false);
@@ -39,7 +39,7 @@ function ResetPasswordForm() {
     const res = await apiFetch("/api/auth/reset-password", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, code: form.get("code"), password: form.get("password") }),
+      body: JSON.stringify({ identifier: email, code: form.get("code"), password: form.get("password") }),
     });
     const json = await res.json();
     setLoading(false);
@@ -56,14 +56,14 @@ function ResetPasswordForm() {
       <h1 className="text-xl font-bold text-ink">Reset Password</h1>
       <p className="mt-1 text-sm text-slate-400">
         {stage === "request"
-          ? "Enter your account email - we will send a 6-digit reset code (simulated email mode writes it to the server log)."
+          ? "Enter your email or phone number. We will send a 6-digit code that is valid for 3 minutes."
           : "Enter the 6-digit code and your new password."}
       </p>
       {error && <Alert tone="red" className="mt-4">{error}</Alert>}
       {stage === "request" ? (
         <form onSubmit={requestCode} className="mt-5 space-y-4">
-          <Field label="Email" required>
-            <Input name="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="bg-surface" />
+          <Field label="Email or phone" required>
+            <Input required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@gmail.com or 01XXXXXXXXX" className="bg-surface" />
           </Field>
           <Button type="submit" size="lg" className="w-full" disabled={loading}>
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />} Send reset code
@@ -71,8 +71,8 @@ function ResetPasswordForm() {
         </form>
       ) : (
         <form onSubmit={resetPassword} className="mt-5 space-y-4">
-          <Field label="Email" required>
-            <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="bg-surface" />
+          <Field label="Email or phone" required>
+            <Input required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@gmail.com or 01XXXXXXXXX" className="bg-surface" />
           </Field>
           <Field label="Reset code" required>
             <Input name="code" required inputMode="numeric" maxLength={6} placeholder="123456" className="bg-surface text-center tracking-[0.3em]" />

@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
+import { OTP_TTL_SECONDS } from "@/lib/validation";
 import { Alert } from "@/components/ui/primitives";
 
 export function VerifyOtpForm({ next }: { next: string }) {
@@ -18,6 +19,14 @@ export function VerifyOtpForm({ next }: { next: string }) {
   // Set only for demo accounts, right after their password was accepted
   const [demo, setDemo] = React.useState<string | null>(null);
   React.useEffect(() => { setDemo(sessionStorage.getItem("tp-demo-otp")); }, []);
+
+  // Codes live for three minutes
+  const [left, setLeft] = React.useState(OTP_TTL_SECONDS);
+  React.useEffect(() => {
+    const timer = setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const bySms = params.get("channel") === "sms";
 
   async function post(path: string, body: object) {
     try {
@@ -34,6 +43,7 @@ export function VerifyOtpForm({ next }: { next: string }) {
 
   async function send(channel: "EMAIL" | "SMS") {
     if (await post("/api/auth/request-otp", { channel, verify: !!verify })) {
+      setLeft(OTP_TTL_SECONDS);
       setNote({ tone: "blue", text: channel === "SMS" ? "Code sent by SMS." : "Code sent by email." });
     }
   }
@@ -62,9 +72,15 @@ export function VerifyOtpForm({ next }: { next: string }) {
         </Field>
         <Button type="submit" size="lg" className="w-full" disabled={code.length !== 6}>Verify</Button>
       </form>
-      <div className="mt-4 flex justify-center gap-4 text-sm text-accent-500">
-        {verify !== "phone" && <button type="button" onClick={() => send("EMAIL")}>Send by email</button>}
-        {verify !== "email" && <button type="button" onClick={() => send("SMS")}>Send by SMS</button>}
+      <p className="mt-3 text-center text-sm text-slate-500">
+        {left > 0 ? <>Code expires in <span data-no-translate>{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</span></> : "The code has expired. Request a new one."}
+      </p>
+      <div className="mt-3 flex justify-center gap-4 text-sm text-accent-500">
+        {verify ? (
+          <button type="button" onClick={() => send(verify === "phone" ? "SMS" : "EMAIL")}>Send code</button>
+        ) : (
+          <button type="button" onClick={() => send(bySms ? "SMS" : "EMAIL")}>Resend code</button>
+        )}
       </div>
     </div>
   );

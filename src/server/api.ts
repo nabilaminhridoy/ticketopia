@@ -56,6 +56,11 @@ export function rateLimit(key: string, limit: number, windowMs: number): void {
   }
 }
 
+/** Forget the count, after a successful attempt. */
+export function resetRateLimit(key: string): void {
+  buckets.delete(key);
+}
+
 export function clientIp(req: Request): string {
   const fwd = req.headers.get("x-forwarded-for");
   if (fwd) return fwd.split(",")[0].trim();

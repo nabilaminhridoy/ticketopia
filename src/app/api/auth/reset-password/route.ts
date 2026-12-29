@@ -1,13 +1,13 @@
 import { prisma } from "@/lib/db";
-import { handle, ok, rateLimit, clientIp, BusinessError } from "@/server/api";
+import { handle, ok, rateLimit, resetRateLimit, clientIp, BusinessError } from "@/server/api";
 import { hashPassword, sha256 } from "@/server/auth";
 import { z } from "zod";
-import { strongPassword } from "@/lib/validation";
+import { ATTEMPT_WINDOW_MS, MAX_ATTEMPTS, parseIdentifier, strongPassword } from "@/lib/validation";
 import { audit } from "@/server/audit";
 import { notify } from "@/server/notifications";
 
 const schema = z.object({
-  email: z.string().email(),
+  identifier: z.string().trim().min(3).max(160),
   code: z.string().regex(/^\d{6}$/),
   password: strongPassword,
 });
@@ -15,9 +15,12 @@ const schema = z.object({
 export async function POST(req: Request) {
   return handle(async () => {
     const ip = clientIp(req);
-    rateLimit(`reset:${ip}`, 8, 600000);
+    rateLimit(`reset:${ip}`, 30, ATTEMPT_WINDOW_MS);
     const input = schema.parse(await req.json());
-    const user = await prisma.user.findUnique({ where: { email: input.email.toLowerCase() } });
+    const id = parseIdentifier(input.identifier);
+    const user = await prisma.user.findUnique({ where: id.where });
+    const limitKey = `reset-account:${user?.id ?? id.key}`;
+    rateLimit(limitKey, MAX_ATTEMPTS, ATTEMPT_WINDOW_MS);
     if (!user) throw new BusinessError("Invalid code or account", { status: 400 });
 
     const record = await prisma.otpCode.findFirst({
@@ -29,6 +32,7 @@ export async function POST(req: Request) {
     if (!record || attempt?.count !== 1 || record.codeHash !== sha256(input.code)) {
       throw new BusinessError("Invalid or expired code");
     }
+    resetRateLimit(limitKey);
     await prisma.$transaction([
       prisma.otpCode.update({ where: { id: record.id }, data: { consumedAt: new Date() } }),
       prisma.user.update({ where: { id: user.id }, data: { passwordHash: await hashPassword(input.password) } }),

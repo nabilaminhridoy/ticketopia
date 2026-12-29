@@ -23,7 +23,7 @@ function LoginForm() {
       const res = await apiFetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: form.get("email"), password: form.get("password") }),
+        body: JSON.stringify({ identifier: form.get("identifier"), password: form.get("password") }),
       });
       const json = await res.json();
       if (!json.ok) {
@@ -33,7 +33,7 @@ function LoginForm() {
       }
       if (json.data?.demoCode) sessionStorage.setItem("tp-demo-otp", json.data.demoCode);
       else sessionStorage.removeItem("tp-demo-otp");
-      router.push(`/verify-otp?next=${encodeURIComponent(next)}`);
+      router.push(`/verify-otp?channel=${json.data?.channel === "SMS" ? "sms" : "email"}&next=${encodeURIComponent(next)}`);
       router.refresh();
     } catch {
       setError("Network error - please try again");
@@ -47,8 +47,8 @@ function LoginForm() {
       <p className="mt-1 text-sm text-slate-400">Administrator sign in.</p>
       {error && <Alert tone="red" className="mt-4">{error}</Alert>}
       <form onSubmit={onSubmit} className="mt-5 space-y-4">
-        <Field label="Email" required>
-          <Input name="email" type="email" required autoComplete="email" placeholder="you@example.com" className="bg-surface" />
+        <Field label="Email or phone" required>
+          <Input name="identifier" required autoComplete="username" placeholder="you@gmail.com or 01XXXXXXXXX" className="bg-surface" />
         </Field>
         <Field label="Password" required>
           <Input name="password" type="password" required autoComplete="current-password" placeholder="••••••••" className="bg-surface" />

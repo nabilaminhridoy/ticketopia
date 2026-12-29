@@ -25,3 +25,15 @@ export const strongPassword = z
 /** Same rules for the browser's own form checks. */
 export const PASSWORD_PATTERN = "(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[^A-Za-z0-9\\s]).{8,32}";
 export const PASSWORD_HINT = "8-32 characters with uppercase, lowercase, number and special character.";
+
+export const MAX_ATTEMPTS = 5;
+export const ATTEMPT_WINDOW_MS = 15 * 60000;
+export const OTP_TTL_SECONDS = 180;
+
+/** "Email or phone" field: 01XXXXXXXXX, +8801... and 8801... all mean the same number. */
+export function parseIdentifier(value: string) {
+  const text = value.trim().toLowerCase();
+  if (text.includes("@")) return { channel: "EMAIL" as const, where: { email: text }, key: text };
+  const phone = `+88${text.replace(/[\s-]/g, "").replace(/^\+?88/, "")}`;
+  return { channel: "SMS" as const, where: { phone }, key: phone };
+}

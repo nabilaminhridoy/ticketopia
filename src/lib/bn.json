@@ -636,5 +636,11 @@
  "Ticketopia may cancel an order after review, for example when fraud is found or the ticket cannot be delivered.": "পর্যালোচনার পর টিকেটোপিয়া অর্ডার বাতিল করতে পারে, যেমন প্রতারণা ধরা পড়লে বা টিকিট দেওয়া সম্ভব না হলে।",
  "A seller can pause or cancel a listing before a buyer starts a purchase.": "ক্রেতা কেনা শুরু করার আগে বিক্রেতা লিস্টিং বিরতিতে রাখতে বা বাতিল করতে পারেন।",
  "A listing with a purchase in progress cannot be withdrawn.": "কেনাকাটা চলমান থাকা লিস্টিং তুলে নেওয়া যায় না।",
- "Refunds follow the Refund Policy. The platform fee is ordinarily non-refundable.": "রিফান্ড হয় রিফান্ড নীতি অনুযায়ী। প্ল্যাটফর্ম ফি সাধারণত ফেরতযোগ্য নয়।"
+ "Refunds follow the Refund Policy. The platform fee is ordinarily non-refundable.": "রিফান্ড হয় রিফান্ড নীতি অনুযায়ী। প্ল্যাটফর্ম ফি সাধারণত ফেরতযোগ্য নয়।",
+ "Email or phone": "ইমেইল বা ফোন",
+ "Code expires in": "কোডের মেয়াদ শেষ হবে",
+ "The code has expired. Request a new one.": "কোডের মেয়াদ শেষ। নতুন কোড নিন।",
+ "Resend code": "আবার কোড পাঠান",
+ "Send code": "কোড পাঠান",
+ "Enter your email or phone number. We will send a 6-digit code that is valid for 3 minutes.": "আপনার ইমেইল বা ফোন নম্বর দিন। ৩ মিনিট মেয়াদি ৬ সংখ্যার কোড পাঠানো হবে।"
 }

@@ -138,6 +138,10 @@ async function main() {
 
   const superAdmin = await mkUser("superadmin@ticketopia.dev", "Ayesha Rahman", "SUPER_ADMIN", "Super#Admin1");
   const admin = await mkUser("admin@ticketopia.dev", "Farhan Chowdhury", "ADMIN", "Admin#Pass1");
+  // Test numbers, so admin accounts can also sign in by phone
+  for (const [id, phone] of [[superAdmin.id, "+8801711000005"], [admin.id, "+8801711000006"]]) {
+    await prisma.user.update({ where: { id }, data: { phone, phoneVerifiedAt: new Date() } });
+  }
   const seller = await mkUser("seller@ticketopia.dev", "Rafiq Ahmed", "USER", "Seller#Pass1", { phone: "+8801711000001", emailVerified: true, phoneVerified: true });
   const seller2 = await mkUser("newseller@ticketopia.dev", "Tanvir Hasan", "USER", "Seller#Pass1", { phone: "+8801711000004", emailVerified: true, phoneVerified: true });
   const buyer = await mkUser("buyer@ticketopia.dev", "Nusrat Jahan", "USER", "Buyer#Pass1", { phone: "+8801711000002", emailVerified: true, phoneVerified: true });

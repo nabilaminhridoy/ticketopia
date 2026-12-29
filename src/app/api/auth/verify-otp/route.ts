@@ -10,7 +10,7 @@ const schema = z.object({ code: z.string().regex(/^\d{6}$/) });
 export async function POST(req: Request) {
   return handle(async () => {
     const ip = clientIp(req);
-    rateLimit(`otp:${ip}`, 12, 600000);
+    rateLimit(`otp:${ip}`, 30, 900000);
     const { code } = schema.parse(await req.json());
     const { userId, purpose, channel } = await consumeOtp(code);
 

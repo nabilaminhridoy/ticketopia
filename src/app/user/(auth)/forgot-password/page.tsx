@@ -22,11 +22,11 @@ export default function ForgotPasswordPage() {
     const res = await apiFetch("/api/auth/forgot-password", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ identifier: email }),
     });
     const json = await res.json();
     setLoading(false);
-    if (json.ok) router.push(`/user/reset-password?email=${encodeURIComponent(email)}`);
+    if (json.ok) router.push(`/user/reset-password?id=${encodeURIComponent(email)}`);
     else setError(json.error ?? "Could not send reset code");
   }
 
@@ -38,7 +38,7 @@ export default function ForgotPasswordPage() {
     const res = await apiFetch("/api/auth/reset-password", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, code: form.get("code"), password: form.get("password") }),
+      body: JSON.stringify({ identifier: email, code: form.get("code"), password: form.get("password") }),
     });
     const json = await res.json();
     setLoading(false);
@@ -55,14 +55,14 @@ export default function ForgotPasswordPage() {
       <h1 className="text-xl font-bold text-ink">Forgot Password</h1>
       <p className="mt-1 text-sm text-slate-400">
         {stage === "request"
-          ? "Enter your account email - we will send a 6-digit reset code (simulated email mode writes it to in-app notifications)."
+          ? "Enter your email or phone number. We will send a 6-digit code that is valid for 3 minutes."
           : "Enter the 6-digit code and your new password."}
       </p>
       {error && <Alert tone="red" className="mt-4">{error}</Alert>}
       {stage === "request" ? (
         <form onSubmit={requestCode} className="mt-5 space-y-4">
-          <Field label="Email" required>
-            <Input name="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="bg-surface" />
+          <Field label="Email or phone" required>
+            <Input required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@gmail.com or 01XXXXXXXXX" className="bg-surface" />
           </Field>
           <Button type="submit" size="lg" className="w-full" disabled={loading}>
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />} Send reset code
