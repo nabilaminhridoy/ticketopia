@@ -41,7 +41,7 @@ Run `npm run worker` in a second terminal for payment timeouts and auto-completi
 
 **Login codes:** delivery is simulated. Demo accounts see their code on the Verify OTP page (in production only with `SHOW_DEMO_OTP=true`); other accounts’ codes are printed in the server log.
 
-Admin accounts sign in only on the admin subdomain, and buyer and seller accounts only on the main site.
+Admin accounts can sign in on the main site too, to buy and sell. Only admins can use the admin panel, and an admin cannot approve their own items.
 
 ### Demo accounts (development only)
 

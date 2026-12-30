@@ -1,3 +1,4 @@
+import { mainSite } from "@/server/site";
 import Link from "next/link";
 import { Ticket, ShieldCheck, MapPin, Mail } from "lucide-react";
 
@@ -37,7 +38,8 @@ const COLS: { title: string; links: { href: string; label: string }[] }[] = [
   },
 ];
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const { site } = await mainSite();
   return (
     <footer className="bg-surface text-slate-400">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
@@ -71,7 +73,7 @@ export function SiteFooter() {
               <ul className="mt-4 space-y-2.5">
                 {col.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="text-sm transition-colors hover:text-accent-500">
+                    <Link href={site + l.href} className="text-sm transition-colors hover:text-accent-500">
                       {l.label}
                     </Link>
                   </li>

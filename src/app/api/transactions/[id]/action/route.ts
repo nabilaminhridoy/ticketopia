@@ -1,3 +1,4 @@
+import { requestContext } from "@/server/auth";
 import { prisma } from "@/lib/db";
 import { handle, ok, BusinessError } from "@/server/api";
 import { requireUser } from "@/server/auth";
@@ -33,7 +34,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (!txn) throw new BusinessError("Transaction not found", { status: 404 });
     const isBuyer = txn.buyerId === user.id;
     const isSeller = txn.sellerId === user.id;
-    const isAdmin = user.role === "ADMIN" || user.role === "SUPER_ADMIN";
+    // Admin powers need an admin panel session, and never apply to the admin's own order
+    const isAdmin = (user.role === "ADMIN" || user.role === "SUPER_ADMIN") && !isBuyer && !isSeller && (await requestContext()) !== "user";
     if (!isBuyer && !isSeller && !isAdmin) throw new BusinessError("Not authorized", { status: 403 });
 
     switch (input.action) {

@@ -1,3 +1,4 @@
+import { assertNotOwn } from "@/server/conflict";
 import { prisma } from "@/lib/db";
 import { handle, ok, BusinessError } from "@/server/api";
 import { requireAdmin } from "@/server/auth";
@@ -53,6 +54,8 @@ export async function POST(req: Request) {
     const raw = await req.json();
     if ("listingId" in raw) {
       const input = moderateSchema.parse(raw);
+      const listing = await prisma.listing.findUnique({ where: { id: input.listingId }, select: { sellerId: true } });
+      assertNotOwn(admin.id, listing?.sellerId);
       await moderateListing({ listingId: input.listingId, adminId: admin.id, action: input.action, notes: input.notes });
       return ok({ moderated: true });
     }

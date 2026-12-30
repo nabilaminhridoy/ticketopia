@@ -1,3 +1,4 @@
+import { assertNotOwn } from "@/server/conflict";
 import { prisma } from "@/lib/db";
 import { handle, ok, BusinessError } from "@/server/api";
 import { requireAdmin } from "@/server/auth";
@@ -38,6 +39,8 @@ export async function POST(req: Request) {
   return handle(async () => {
     const admin = await requireAdmin();
     const input = reviewSchema.parse(await req.json());
+    const ticket = await prisma.ticket.findUnique({ where: { id: input.ticketId }, select: { sellerId: true } });
+    assertNotOwn(admin.id, ticket?.sellerId);
     await manualReviewTicket({
       ticketId: input.ticketId,
       adminId: admin.id,

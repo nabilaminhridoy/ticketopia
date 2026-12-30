@@ -127,10 +127,10 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   }
   const u = session.user;
   if (u.status !== "ACTIVE") return null;
-  // Admin accounts exist only on the admin panel, buyer and seller accounts only on the main site
+  // Admins may also use the main site as buyers and sellers; only admins may use the admin panel
   const context = await requestContext();
   const isAdmin = u.role === "ADMIN" || u.role === "SUPER_ADMIN";
-  if (context !== "any" && (context === "admin") !== isAdmin) return null;
+  if (context === "admin" && !isAdmin) return null;
   return {
     id: u.id,
     email: u.email,
@@ -156,6 +156,8 @@ export async function requireRole(...roles: Role[]): Promise<SessionUser> {
 }
 
 export async function requireAdmin(): Promise<SessionUser> {
+  // Admin powers work only from an admin panel session, never from a main site session
+  if ((await requestContext()) === "user") throw new AuthError("Use the admin panel for this action", 403);
   return requireRole("ADMIN", "SUPER_ADMIN");
 }
 

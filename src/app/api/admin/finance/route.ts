@@ -1,3 +1,4 @@
+import { assertNotOwn } from "@/server/conflict";
 import { prisma } from "@/lib/db";
 import { handle, ok } from "@/server/api";
 import { requireAdmin } from "@/server/auth";
@@ -35,6 +36,12 @@ export async function POST(req: Request) {
   return handle(async () => {
     const admin = await requireAdmin();
     const input = bodySchema.parse(await req.json());
+    const select = { transaction: { select: { buyerId: true, sellerId: true } } };
+    const item =
+      input.kind === "payout" ? await prisma.sellerPayout.findUnique({ where: { id: input.payoutId }, select })
+      : input.kind === "refund" ? await prisma.refundRequest.findUnique({ where: { id: input.refundId }, select })
+      : await prisma.dispute.findUnique({ where: { id: input.disputeId }, select });
+    assertNotOwn(admin.id, item?.transaction?.buyerId, item?.transaction?.sellerId);
     if (input.kind === "payout") {
       const payout = await processPayout({ payoutId: input.payoutId, adminId: admin.id, action: input.action, notes: input.notes });
       return ok({ payout });

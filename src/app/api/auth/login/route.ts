@@ -29,7 +29,7 @@ export async function POST(req: Request) {
     if (user.status !== "ACTIVE") throw new BusinessError("Account suspended. Contact support.", { status: 403 });
 
     const isAdmin = user.role === "ADMIN" || user.role === "SUPER_ADMIN";
-    if (((await requestContext()) === "admin") !== isAdmin) throw new BusinessError("Invalid email, phone or password", { status: 401 });
+    if ((await requestContext()) === "admin" && !isAdmin) throw new BusinessError("Invalid email, phone or password", { status: 401 });
 
     resetRateLimit(limitKey);
 

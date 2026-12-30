@@ -1,3 +1,4 @@
+import { assertNotOwn } from "@/server/conflict";
 import { prisma } from "@/lib/db";
 import { handle, ok, BusinessError } from "@/server/api";
 import { requireAdmin } from "@/server/auth";
@@ -18,6 +19,7 @@ export async function POST(req: Request) {
     const input = schema.parse(await req.json());
     const record = await prisma.identityVerification.findUnique({ where: { id: input.verificationId } });
     if (!record) throw new BusinessError("Verification not found", { status: 404 });
+    assertNotOwn(admin.id, record.userId);
     if (record.status !== "PENDING") throw new BusinessError("Verification already decided");
 
     await prisma.identityVerification.update({

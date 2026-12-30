@@ -14,7 +14,7 @@ const LINKS = [
   { href: "/help-center", label: "Help Center" },
 ];
 
-export function MobileNav({ userName }: { userName: string | null }) {
+export function MobileNav({ userName, site = "", admin = false }: { userName: string | null; site?: string; admin?: boolean }) {
   const [open, setOpen] = React.useState(false);
   const router = useRouter();
 
@@ -34,7 +34,7 @@ export function MobileNav({ userName }: { userName: string | null }) {
         <div className="absolute left-0 right-0 top-16 z-50 border-b border-slate-200 bg-surface shadow-lift">
           <nav className="mx-auto flex max-w-7xl flex-col px-4 py-3">
             {LINKS.map((l) => (
-              <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100">
+              <Link key={l.href} href={site + l.href} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100">
                 {l.label}
               </Link>
             ))}
@@ -42,22 +42,24 @@ export function MobileNav({ userName }: { userName: string | null }) {
             <hr className="my-2 border-slate-200" />
             {userName ? (
               <>
-                <Link href="/user/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100">
+                <Link href={admin ? "/dashboard" : "/user/dashboard"} onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100">
                   <LayoutDashboard className="h-4 w-4" /> Dashboard
                 </Link>
-                <Link href="/user/dashboard/profile" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100">
-                  <Settings className="h-4 w-4" /> Profile & Security
-                </Link>
-                <button onClick={logout} className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-300 hover:bg-slate-100">
+                {!admin && (
+                  <Link href="/user/dashboard/profile" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100">
+                    <Settings className="h-4 w-4" /> Profile & Security
+                  </Link>
+                )}
+                <button onClick={logout} className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-600 hover:bg-slate-100">
                   <LogOut className="h-4 w-4" /> Log out
                 </button>
               </>
             ) : (
               <>
-                <Link href="/user/login" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100">
+                <Link href={`${site}/user/login`} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100">
                   Log in
                 </Link>
-                <Link href="/user/register" onClick={() => setOpen(false)} className="mt-1 flex items-center gap-2 rounded-lg bg-brand-600 px-3 py-2.5 text-sm font-semibold text-white">
+                <Link href={`${site}/user/register`} onClick={() => setOpen(false)} className="mt-1 flex items-center gap-2 rounded-lg bg-brand-600 px-3 py-2.5 text-sm font-semibold text-white">
                   <Ticket className="h-4 w-4" /> Create account
                 </Link>
               </>
