@@ -19,6 +19,7 @@ model User {
   phoneVerifiedAt DateTime?
   passwordHash    String
   name            String
+  dateOfBirth     DateTime?
   avatarFileId    String?
   role            String    @default("USER") // USER | ADMIN | SUPER_ADMIN
   status          String    @default("ACTIVE") // ACTIVE | SUSPENDED
@@ -91,6 +92,15 @@ model IdentityVerification {
   userId         String
   docType        String // NID | BIRTH_CERTIFICATE | DRIVING_LICENCE | PASSPORT
   docNumberMasked String
+  fullName       String?
+  dateOfBirth    DateTime?
+  nationality    String    @default("BD")
+  issueDate      DateTime?
+  expiryDate     DateTime?
+  selfieLatitude  Float?
+  selfieLongitude Float?
+  selfieAccuracyM Float?
+  selfieCapturedAt DateTime?
   docFrontFileId String?
   docBackFileId  String?
   selfieFileId   String?

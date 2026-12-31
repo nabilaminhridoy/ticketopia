@@ -9,6 +9,7 @@ export default function PrivacyPage() {
         <LI items={[
           "Account data: name, email, phone, hashed password (Argon2id), role and verification timestamps.",
           "Identity data (sellers): government ID type and number (masked in listings), document images and live selfie - stored privately with strict access controls.",
+          "Identity verification also collects date of birth, nationality, document dates and the GPS location where the live selfie is taken.",
           "Ticket data: ticket details, provider identifiers (ticket number/PNR are masked in UI), ticket documents and seller-authority evidence.",
           "Transaction data: purchases, payments, fees, refunds, payouts, fulfillment events and dispute records.",
           "Technical data: session records, IP address and user agent for security auditing; provider operation logs with sensitive fields redacted.",

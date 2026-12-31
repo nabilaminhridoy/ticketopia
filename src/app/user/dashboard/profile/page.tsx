@@ -64,7 +64,7 @@ export default async function ProfilePage() {
       <section className="rounded-xl2 border border-slate-200 bg-surface shadow-card">
         <h2 className="border-b border-slate-100 px-5 py-3.5 text-sm font-semibold text-ink">Edit profile</h2>
         <div className="px-5 py-4">
-          <ProfileForm name={full.name} phone={full.phone ?? ""} />
+          <ProfileForm dateOfBirth={full.dateOfBirth?.toISOString().slice(0, 10) ?? ""} name={full.name} phone={full.phone ?? ""} />
         </div>
       </section>
 

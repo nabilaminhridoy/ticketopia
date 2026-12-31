@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { handle, ok, BusinessError, rateLimit } from "@/server/api";
 import { requireUser, verifyPassword } from "@/server/auth";
 import { z } from "zod";
+import { ageOn } from "@/lib/kyc";
 import { bdPhone, ATTEMPT_WINDOW_MS, MAX_ATTEMPTS } from "@/lib/validation";
 import { audit } from "@/server/audit";
 
@@ -9,6 +10,7 @@ const updateSchema = z.object({
   name: z.string().min(2).max(100).optional(),
   phone: bdPhone.nullable().optional(),
   currentPassword: z.string().max(200).optional(),
+  dateOfBirth: z.iso.date().optional(),
   avatarFileId: z.string().optional(),
   prefs: z.record(z.string(), z.record(z.string(), z.boolean())).optional(),
 });
@@ -49,6 +51,20 @@ export async function PATCH(req: Request) {
     }
     const data: Record<string, unknown> = {};
     if (input.name !== undefined) data.name = input.name;
+    if (input.dateOfBirth) {
+      const age = ageOn(new Date(input.dateOfBirth));
+      if (age < 0 || age > 120) throw new BusinessError("Enter a valid date of birth");
+      data.dateOfBirth = new Date(input.dateOfBirth);
+    }
+    // Name and date of birth are what was checked against the documents, so they lock
+    const locked = await prisma.identityVerification.findFirst({ where: { userId: user.id, status: { in: ["PENDING", "APPROVED"] } } });
+    if (locked) {
+      const current = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+      const born = current.dateOfBirth?.toISOString().slice(0, 10);
+      if ((input.name !== undefined && input.name !== current.name) || (input.dateOfBirth && born && input.dateOfBirth !== born)) {
+        throw new BusinessError("Name and date of birth are locked after identity verification is submitted");
+      }
+    }
     if (input.phone) {
       const owner = await prisma.user.findUnique({ where: { phone: input.phone } });
       if (owner && owner.id !== user.id) throw new BusinessError("An account with this phone number already exists");

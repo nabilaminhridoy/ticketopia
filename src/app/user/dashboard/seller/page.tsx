@@ -12,6 +12,7 @@ export const metadata = { title: "Seller" };
 
 export default async function SellerHubPage() {
   const user = await requireUser();
+  const account = await prisma.user.findUnique({ where: { id: user.id }, select: { dateOfBirth: true } });
   const [profile, sales, listings, payouts, payoutsSum] = await Promise.all([
     prisma.sellerProfile.findUnique({ where: { userId: user.id } }),
     prisma.transaction.findMany({ where: { sellerId: user.id }, orderBy: { createdAt: "desc" }, take: 6, include: { listing: { select: { title: true } } } }),
@@ -54,7 +55,7 @@ export default async function SellerHubPage() {
         <section className="rounded-xl2 border border-slate-200 bg-surface shadow-card">
           <h2 className="border-b border-slate-100 px-5 py-3.5 text-sm font-semibold text-ink">Submit identity verification</h2>
           <div className="px-5 py-4">
-            <KycForm rejected={profile?.status === "REJECTED"} />
+            <KycForm name={user.name} dateOfBirth={account?.dateOfBirth?.toISOString().slice(0, 10) ?? null} rejected={profile?.status === "REJECTED"} />
           </div>
         </section>
       )}

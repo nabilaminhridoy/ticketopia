@@ -16,6 +16,8 @@ Ticketopia is not a primary booking platform. A ticket can be sold only when the
 
 **Help Center:** `/help-center` sends requests to the admin support inbox. `/support` redirects there.
 
+**Identity verification:** three steps with a camera-only selfie and GPS location. A browser cannot prove a selfie is genuine, so an admin reviews each one.
+
 ## Stack
 
 Next.js 16 · React 19 · TypeScript 6 · Tailwind CSS 4 · Prisma 7 · PostgreSQL · Zod 4 · Vitest 5 · Node.js 24

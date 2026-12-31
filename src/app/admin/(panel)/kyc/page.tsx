@@ -1,6 +1,7 @@
 import { apiUrl } from "@/lib/api-url";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/server/auth";
+import { COUNTRIES, ageOn } from "@/lib/kyc";
 import { formatDate, timeAgo } from "@/lib/utils";
 import { StatusBadge, EmptyState, Badge } from "@/components/ui/primitives";
 import { ActionButton } from "@/components/dashboard/action-button";
@@ -43,6 +44,13 @@ export default async function AdminKycPage() {
                 </div>
                 <StatusBadge status={r.status} />
               </div>
+              <p className="px-5 pt-3 text-xs text-slate-600">
+                Name: {r.fullName ?? "-"} · Born: {r.dateOfBirth ? `${formatDate(r.dateOfBirth)} (age ${ageOn(r.dateOfBirth)})` : "-"} · Nationality: {COUNTRIES[r.nationality] ?? r.nationality}
+                {r.expiryDate && r.issueDate ? ` · Issued ${formatDate(r.issueDate)}, expires ${formatDate(r.expiryDate)}` : ""}
+                {r.selfieLatitude != null && r.selfieLongitude != null && (
+                  <> · <a className="text-brand-600 underline" target="_blank" rel="noreferrer" href={`https://www.openstreetmap.org/?mlat=${r.selfieLatitude}&mlon=${r.selfieLongitude}#map=15/${r.selfieLatitude}/${r.selfieLongitude}`}>Selfie location</a> (±{Math.round(r.selfieAccuracyM ?? 0)} m)</>
+                )}
+              </p>
               <div className="flex flex-wrap items-center gap-2 px-5 py-3.5">
                 <KycFileLink fileId={r.docFrontFileId} label="Front" />
                 <KycFileLink fileId={r.docBackFileId} label="Back" />

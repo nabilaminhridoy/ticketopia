@@ -35,7 +35,7 @@ export function ProfileVerification({ phone, emailVerified, phoneVerified }: { e
   );
 }
 
-export function ProfileForm({ name, phone }: { name: string; phone: string }) {
+export function ProfileForm({ name, phone, dateOfBirth }: { name: string; phone: string; dateOfBirth: string }) {
   const [loading, setLoading] = React.useState(false);
   const router = useRouter();
   const { push } = useToast();
@@ -48,7 +48,7 @@ export function ProfileForm({ name, phone }: { name: string; phone: string }) {
       const res = await apiFetch("/api/profile", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: form.get("name"), phone: form.get("phone") || null, currentPassword: form.get("currentPassword") || undefined }),
+        body: JSON.stringify({ name: form.get("name"), dateOfBirth: form.get("dateOfBirth") || undefined, phone: form.get("phone") || null, currentPassword: form.get("currentPassword") || undefined }),
       });
       const json = await res.json();
       if (json.ok) {
@@ -67,6 +67,9 @@ export function ProfileForm({ name, phone }: { name: string; phone: string }) {
     <form onSubmit={submit} className="grid max-w-xl gap-4 sm:grid-cols-2">
       <Field label="Full name" required>
         <Input name="name" defaultValue={name} required minLength={2} maxLength={100} />
+      </Field>
+      <Field label="Date of Birth" hint="As per your NID, Driving License, Birth Certificate or Passport.">
+        <Input name="dateOfBirth" type="date" defaultValue={dateOfBirth} />
       </Field>
       <Field label="Phone" hint="Changing your phone resets verification.">
         <PhoneInput name="phone" defaultValue={phone} />

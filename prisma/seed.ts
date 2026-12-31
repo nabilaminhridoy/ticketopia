@@ -563,6 +563,7 @@ async function main() {
   }
 
   console.log("Seed complete.");
+  await prisma.user.updateMany({ where: { email: { endsWith: "@ticketopia.dev" }, dateOfBirth: null }, data: { dateOfBirth: new Date("1995-05-15") } });
   console.log("  Super admin : superadmin@ticketopia.dev / Super#Admin1");
   console.log("  Admin       : admin@ticketopia.dev / Admin#Pass1");
   console.log("  Seller      : seller@ticketopia.dev / Seller#Pass1 (KYC approved)");
