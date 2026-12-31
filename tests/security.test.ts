@@ -16,13 +16,12 @@ import { createSession } from "@/server/auth";
 import { clientIp } from "@/server/api";
 import { POST as login } from "@/app/api/auth/login/route";
 import { POST as forgot } from "@/app/api/auth/forgot-password/route";
-import { PATCH, POST as profilePost } from "@/app/api/profile/route";
+import { PATCH as updateProfile } from "@/app/api/profile/route";
 import { GET as getFile } from "@/app/api/files/[id]/route";
 import { POST as refund } from "@/app/api/refunds/route";
 
 const json = (body: unknown, method = "POST") => new Request("http://localhost/api", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 const userBy = (email: string) => prisma.user.findUniqueOrThrow({ where: { email } });
-const updateProfile = (PATCH ?? profilePost) as (r: Request) => Promise<Response>;
 
 async function signIn(email: string, host = "localhost:3000") {
   http.jar.clear();
