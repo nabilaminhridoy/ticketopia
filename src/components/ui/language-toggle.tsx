@@ -1,13 +1,11 @@
 "use client";
 import * as React from "react";
-import bn from "@/lib/bn.json";
 
-const dictionary = bn as Record<string, string>;
 const originals = new WeakMap<Node, { en: string; bn: string }>();
 const ATTRS = ["placeholder", "title", "aria-label"];
 
 /** Swaps text that exactly matches a dictionary entry. Names and other user content are left alone. */
-function translate(toBangla: boolean) {
+function translate(toBangla: boolean, dictionary: Record<string, string> = {}) {
   const walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     if (node.parentElement?.closest("script,style,textarea,[data-no-translate]")) continue;
@@ -25,7 +23,7 @@ function translate(toBangla: boolean) {
     for (const a of ATTRS) {
       const current = el.getAttribute(a);
       const source = el.dataset[`en${a.replace("-", "")}`] ?? current;
-      if (!source || !dictionary[source]) continue;
+      if (!source || (toBangla && !dictionary[source]) || (!toBangla && source === current)) continue;
       el.dataset[`en${a.replace("-", "")}`] = source;
       const next = toBangla ? dictionary[source] : source;
       if (current !== next) el.setAttribute(a, next);
@@ -45,12 +43,19 @@ export function LanguageToggle() {
 
   React.useEffect(() => {
     document.documentElement.lang = lang;
-    const run = () => translate(lang === "bn");
+    let observer: MutationObserver | undefined;
+    let cancelled = false;
     // Wait for hydration, then follow page changes
-    const timer = setTimeout(run, 50);
-    const observer = new MutationObserver(run);
-    if (lang === "bn") observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-    return () => { clearTimeout(timer); observer.disconnect(); };
+    const timer = setTimeout(async () => {
+      if (lang !== "bn") return translate(false);
+      const dictionary = (await import("@/lib/bn.json")).default as Record<string, string>;
+      if (cancelled) return;
+      const run = () => translate(true, dictionary);
+      run();
+      observer = new MutationObserver(run);
+      observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+    }, 50);
+    return () => { cancelled = true; clearTimeout(timer); observer?.disconnect(); };
   }, [lang]);
 
   function toggle() {

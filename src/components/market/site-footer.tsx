@@ -47,7 +47,7 @@ export async function SiteFooter() {
           <div>
             <div className="flex items-center gap-2.5">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600">
-                <Ticket className="h-5 w-5 text-ink" />
+                <Ticket className="h-5 w-5 text-white" />
               </span>
               <span className="text-lg font-bold tracking-tight text-ink">
                 Ticket<span className="text-accent-500">opia</span>
@@ -69,11 +69,11 @@ export async function SiteFooter() {
           </div>
           {COLS.map((col) => (
             <div key={col.title}>
-              <h3 className="text-sm font-semibold uppercase tracking-wide text-ink">{col.title}</h3>
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-ink">{col.title}</h2>
               <ul className="mt-4 space-y-2.5">
                 {col.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={site + l.href} className="text-sm transition-colors hover:text-accent-500">
+                    <Link href={site + l.href} prefetch={false} className="text-sm transition-colors hover:text-accent-500">
                       {l.label}
                     </Link>
                   </li>

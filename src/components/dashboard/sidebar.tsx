@@ -43,6 +43,7 @@ export function DashboardSidebar({ userName, unread }: { userName: string; unrea
             const active = pathname === l.href || (l.href !== "/user/dashboard" && pathname.startsWith(`${l.href}/`));
             return (
               <Link
+                prefetch={false}
                 key={l.href}
                 href={l.href}
                 className={cn(
@@ -59,7 +60,7 @@ export function DashboardSidebar({ userName, unread }: { userName: string; unrea
             );
           })}
         </nav>
-        <button onClick={logout} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-red-500 hover:bg-red-50">
+        <button onClick={logout} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50">
           <LogOut className="h-4 w-4" /> Log out
         </button>
       </div>

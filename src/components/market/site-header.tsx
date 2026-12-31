@@ -21,12 +21,12 @@ export async function SiteHeader() {
   const unread = user ? await prisma.notification.count({ where: { userId: user.id, readAt: null } }) : 0;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-canvas/75 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-canvas/75 sm:backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex items-center gap-8">
           <Link href={site || "/"} className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600">
-              <Ticket className="h-5 w-5 text-ink" />
+              <Ticket className="h-5 w-5 text-white" />
             </span>
             <span className="text-lg font-bold tracking-tight text-ink">
               Ticket<span className="text-accent-500">opia</span>

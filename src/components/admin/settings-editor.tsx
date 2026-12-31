@@ -46,7 +46,7 @@ export function SettingsEditor({ settingKey, description, value, updatedAt, upda
         <p className="text-[11px] text-slate-400">updated {updatedAt} · by {updatedBy}</p>
       </div>
       <div className="px-5 py-4">
-        <Textarea value={val} onChange={(e) => setVal(e.target.value)} rows={Math.min(10, val.split("\n").length + 1)} className="font-mono text-xs" />
+        <Textarea aria-label="Setting value (JSON)" value={val} onChange={(e) => setVal(e.target.value)} rows={Math.min(10, val.split("\n").length + 1)} className="font-mono text-xs" />
         <div className="mt-3 flex justify-end">
           <Button onClick={save} disabled={!dirty || loading} size="sm">
             {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save {settingKey}

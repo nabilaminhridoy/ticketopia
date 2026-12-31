@@ -45,7 +45,7 @@ export function ListingCard({ listing, feePolicyHint = "Platform fee shown at ch
         </div>
       </div>
       <div className="flex flex-1 flex-col px-4 py-3.5">
-        <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-ink group-hover:text-brand-700">{listing.title}</h3>
+        <h2 className="line-clamp-2 text-sm font-semibold leading-snug text-ink group-hover:text-brand-700">{listing.title}</h2>
         <p className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500">
           <Clock3 className="h-3.5 w-3.5" />
           {listing.eventDate ? formatDate(listing.eventDate) : "Date on ticket"}
@@ -55,7 +55,7 @@ export function ListingCard({ listing, feePolicyHint = "Platform fee shown at ch
             <p className="text-lg font-bold text-ink">{bdt(listing.resalePrice)}</p>
             <p className="text-[11px] text-slate-400">{feePolicyHint}</p>
           </div>
-          <span className="rounded-lg bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700 transition-colors group-hover:bg-brand-600 group-hover:text-ink">
+          <span className="rounded-lg bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700 transition-colors group-hover:bg-brand-600 group-hover:text-white">
             View
           </span>
         </div>

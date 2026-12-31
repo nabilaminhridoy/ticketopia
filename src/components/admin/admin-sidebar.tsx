@@ -48,6 +48,7 @@ export function AdminSidebar({ userName, role }: { userName: string; role: strin
             const active = pathname === l.href || (l.href !== "/dashboard" && pathname.startsWith(`${l.href}/`));
             return (
               <Link
+                prefetch={false}
                 key={l.href}
                 href={l.href}
                 className={cn(
@@ -61,7 +62,7 @@ export function AdminSidebar({ userName, role }: { userName: string; role: strin
             );
           })}
         </nav>
-        <button onClick={logout} className="mt-2 flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-red-300 hover:bg-slate-100">
+        <button onClick={logout} className="mt-2 flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-red-700 hover:bg-slate-100">
           <LogOut className="h-4 w-4" /> Log out
         </button>
       </div>

@@ -60,12 +60,16 @@ export function FieldError({ children }: { children?: React.ReactNode }) {
 }
 
 export function Field({ label, hint, error, children, required }: { label: string; hint?: string; error?: string; children: React.ReactNode; required?: boolean }) {
+  // Tie the label to its control so assistive technology can name it
+  const autoId = React.useId();
+  const child = React.isValidElement<{ id?: string }>(children) ? children : null;
+  const id = child?.props.id ?? (child ? autoId : undefined);
   return (
     <div>
-      <Label>
+      <Label htmlFor={id}>
         {label} {required && <span className="text-red-500">*</span>}
       </Label>
-      {children}
+      {child ? React.cloneElement(child, { id }) : children}
       {hint && !error && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
       <FieldError>{error}</FieldError>
     </div>

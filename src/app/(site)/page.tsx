@@ -292,11 +292,10 @@ export default async function HomePage() {
       {/* ── Seller CTA ── */}
       <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
         <div className="relative overflow-hidden rounded-xl2 bg-brand-600 px-8 py-12 shadow-lift">
-          <div className="tp-hero-grid absolute inset-0 opacity-40" />
           <div className="relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
             <div>
-              <h2 className="text-2xl font-bold tracking-tight text-ink">Can&apos;t use a ticket? Sell it safely.</h2>
-              <p className="mt-2 max-w-lg text-sm leading-relaxed text-brand-100">
+              <h2 className="text-2xl font-bold tracking-tight text-white">Can&apos;t use a ticket? Sell it safely.</h2>
+              <p className="mt-2 max-w-lg text-sm leading-relaxed text-white">
                 Listing is free. Your identity is verified once. Your ticket is checked against the provider&apos;s resale
                 policy before it ever reaches the marketplace - and buyers pay the platform fee, not you.
               </p>
@@ -305,7 +304,7 @@ export default async function HomePage() {
               <Link href="/sell-tickets" className="rounded-xl bg-surface px-6 py-3 text-sm font-bold text-brand-700 shadow-sm transition-colors hover:bg-brand-50">
                 Start selling
               </Link>
-              <Link href="/how-it-works" className="rounded-xl border border-slate-200 px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-slate-100">
+              <Link href="/how-it-works" className="rounded-xl border border-white/60 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10">
                 How selling works
               </Link>
             </div>
