@@ -23,6 +23,9 @@ export async function POST(req: Request) {
       const form = await req.formData();
       let videoFileId: string | undefined;
       const video = form.get("video");
+      // Check ownership before anything is written to storage
+      const own = await prisma.transaction.findFirst({ where: { id: String(form.get("transactionId")), buyerId: user.id }, select: { id: true } });
+      if (!own) throw new BusinessError("Not authorized", { status: 403 });
       if (video instanceof File) videoFileId = (await saveUpload(video, user.id)).id;
       const request = await requestRefund({
         transactionId: String(form.get("transactionId")),

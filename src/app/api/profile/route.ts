@@ -1,13 +1,14 @@
 import { prisma } from "@/lib/db";
-import { handle, ok, BusinessError } from "@/server/api";
-import { requireUser } from "@/server/auth";
+import { handle, ok, BusinessError, rateLimit } from "@/server/api";
+import { requireUser, verifyPassword } from "@/server/auth";
 import { z } from "zod";
-import { bdPhone } from "@/lib/validation";
+import { bdPhone, ATTEMPT_WINDOW_MS, MAX_ATTEMPTS } from "@/lib/validation";
 import { audit } from "@/server/audit";
 
 const updateSchema = z.object({
   name: z.string().min(2).max(100).optional(),
   phone: bdPhone.nullable().optional(),
+  currentPassword: z.string().max(200).optional(),
   avatarFileId: z.string().optional(),
   prefs: z.record(z.string(), z.record(z.string(), z.boolean())).optional(),
 });
@@ -51,6 +52,13 @@ export async function PATCH(req: Request) {
     if (input.phone) {
       const owner = await prisma.user.findUnique({ where: { phone: input.phone } });
       if (owner && owner.id !== user.id) throw new BusinessError("An account with this phone number already exists");
+    }
+    if (input.phone && input.phone !== user.phone) {
+      rateLimit(`phone-change:${user.id}`, MAX_ATTEMPTS, ATTEMPT_WINDOW_MS);
+      const account = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+      if (!(await verifyPassword(input.currentPassword ?? "", account.passwordHash))) {
+        throw new BusinessError("Enter your current password to change your phone number", { status: 403 });
+      }
     }
     if (input.phone !== undefined) {
       if (user.phone && input.phone && user.phone !== input.phone) {

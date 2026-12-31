@@ -24,6 +24,7 @@ export async function handle(fn: () => Promise<Response>): Promise<Response> {
         issues: err.issues.map((i) => ({ path: i.path.join("."), message: i.message })),
       });
     }
+    if (err instanceof SyntaxError) return fail("Invalid request body", 400);
     if (err instanceof BusinessError) return fail(err.message, err.status ?? 400, { code: err.code });
     console.error("[api] unhandled error:", err);
     return fail("Internal server error", 500);
@@ -63,7 +64,8 @@ export function resetRateLimit(key: string): void {
 
 export function clientIp(req: Request): string {
   const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0].trim();
+  // Earlier entries come from the caller and can be forged; the last one is added by our proxy
+  if (fwd) return fwd.split(",").at(-1)!.trim();
   return req.headers.get("x-real-ip") ?? "unknown";
 }
 

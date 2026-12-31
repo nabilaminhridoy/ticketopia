@@ -18,7 +18,8 @@ export async function POST(req: Request) {
     rateLimit(`reset:${ip}`, 30, ATTEMPT_WINDOW_MS);
     const input = schema.parse(await req.json());
     const id = parseIdentifier(input.identifier);
-    const user = await prisma.user.findUnique({ where: id.where });
+    const found = await prisma.user.findUnique({ where: id.where });
+    const user = found && (id.channel === "EMAIL" || found.phoneVerifiedAt) ? found : null;
     const limitKey = `reset-account:${user?.id ?? id.key}`;
     rateLimit(limitKey, MAX_ATTEMPTS, ATTEMPT_WINDOW_MS);
     if (!user) throw new BusinessError("Invalid code or account", { status: 400 });

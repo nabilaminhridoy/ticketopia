@@ -48,7 +48,7 @@ export function ProfileForm({ name, phone }: { name: string; phone: string }) {
       const res = await apiFetch("/api/profile", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: form.get("name"), phone: form.get("phone") || null }),
+        body: JSON.stringify({ name: form.get("name"), phone: form.get("phone") || null, currentPassword: form.get("currentPassword") || undefined }),
       });
       const json = await res.json();
       if (json.ok) {
@@ -70,6 +70,9 @@ export function ProfileForm({ name, phone }: { name: string; phone: string }) {
       </Field>
       <Field label="Phone" hint="Changing your phone resets verification.">
         <PhoneInput name="phone" defaultValue={phone} />
+      </Field>
+      <Field label="Current password" hint="Needed only to change your phone number.">
+        <Input name="currentPassword" type="password" autoComplete="current-password" />
       </Field>
       <div>
         <Button type="submit" disabled={loading}>

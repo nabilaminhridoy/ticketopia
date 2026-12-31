@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 import { handle, ok, rateLimit, resetRateLimit, clientIp, BusinessError } from "@/server/api";
-import { requestContext, verifyPassword } from "@/server/auth";
+import { requestContext, hashPassword, verifyPassword } from "@/server/auth";
 import { z } from "zod";
 import { ATTEMPT_WINDOW_MS, MAX_ATTEMPTS, parseIdentifier } from "@/lib/validation";
 import { sendOtp } from "@/server/otp";
@@ -9,6 +9,8 @@ const loginSchema = z.object({
   identifier: z.string().trim().min(3).max(160),
   password: z.string().min(1),
 });
+
+let dummyHash: Promise<string> | undefined;
 
 export async function POST(req: Request) {
   return handle(async () => {
@@ -23,7 +25,9 @@ export async function POST(req: Request) {
     rateLimit(limitKey, MAX_ATTEMPTS, ATTEMPT_WINDOW_MS);
 
     // Uniform failure - do not leak whether the email exists.
-    const valid = user ? await verifyPassword(input.password, user.passwordHash) : false;
+    // Hash even when there is no account, so response time does not reveal which exist
+    dummyHash ??= hashPassword("no-such-account");
+    const valid = await verifyPassword(input.password, user?.passwordHash ?? (await dummyHash));
     if (!user || !valid) throw new BusinessError("Invalid email, phone or password", { status: 401 });
 
     if (user.status !== "ACTIVE") throw new BusinessError("Account suspended. Contact support.", { status: 403 });

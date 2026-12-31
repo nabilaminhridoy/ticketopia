@@ -13,7 +13,9 @@ export async function POST(req: Request) {
     rateLimit(`forgot:${ip}`, 30, ATTEMPT_WINDOW_MS);
     const id = parseIdentifier(schema.parse(await req.json()).identifier);
     rateLimit(`forgot-account:${id.key}`, MAX_ATTEMPTS, ATTEMPT_WINDOW_MS);
-    const user = await prisma.user.findUnique({ where: id.where });
+    const found = await prisma.user.findUnique({ where: id.where });
+    // An unverified number may belong to someone else, so it can never reset a password
+    const user = found && (id.channel === "EMAIL" || found.phoneVerifiedAt) ? found : null;
 
     // Uniform response regardless of account existence (no user enumeration).
     if (user) {

@@ -1,5 +1,5 @@
 import { handle, BusinessError, ok } from "@/server/api";
-import { getSessionUser } from "@/server/auth";
+import { getSessionUser, requestContext } from "@/server/auth";
 import { verifyFileToken, streamFile, signFileToken } from "@/server/storage";
 import { prisma } from "@/lib/db";
 
@@ -7,6 +7,11 @@ import { prisma } from "@/lib/db";
  * GET /api/files/[id]?token=... - signed, short-lived private download.
  * Ownership rules: owner, buyer of the transaction (digital deliverable), or admin.
  */
+/** Reviewing other people's documents is an admin panel power. */
+async function canReviewFiles(role: string) {
+  return (role === "ADMIN" || role === "SUPER_ADMIN") && (await requestContext()) !== "user";
+}
+
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   return handle(async () => {
     const { id } = await params;
@@ -28,7 +33,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       return streamFile(id);
     }
     if (!user) throw new BusinessError("Authentication required", { status: 401 });
-    if (user.id === file.ownerUserId || user.role === "ADMIN" || user.role === "SUPER_ADMIN") {
+    if (user.id === file.ownerUserId || (await canReviewFiles(user.role))) {
       return streamFile(id);
     }
     const txn = await prisma.fulfillmentRecord.findFirst({ where: { digitalFileId: id }, include: { transaction: true } });
@@ -48,7 +53,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (!user) throw new BusinessError("Authentication required", { status: 401 });
     const file = await prisma.fileObject.findUnique({ where: { id } });
     if (!file) throw new BusinessError("File not found", { status: 404 });
-    if (file.ownerUserId !== user.id && user.role !== "ADMIN" && user.role !== "SUPER_ADMIN") {
+    if (file.ownerUserId !== user.id && !(await canReviewFiles(user.role))) {
       const txn = await prisma.fulfillmentRecord.findFirst({ where: { digitalFileId: id }, include: { transaction: true } });
       if (!txn || txn.transaction.buyerId !== user.id) throw new BusinessError("Not authorized", { status: 403 });
     }

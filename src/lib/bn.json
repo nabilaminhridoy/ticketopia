@@ -643,5 +643,7 @@
  "Resend code": "আবার কোড পাঠান",
  "Send code": "কোড পাঠান",
  "Enter your email or phone number. We will send a 6-digit code that is valid for 3 minutes.": "আপনার ইমেইল বা ফোন নম্বর দিন। ৩ মিনিট মেয়াদি ৬ সংখ্যার কোড পাঠানো হবে।",
- "Another admin must review your own item": "আপনার নিজের বিষয় অন্য অ্যাডমিনকে যাচাই করতে হবে"
+ "Another admin must review your own item": "আপনার নিজের বিষয় অন্য অ্যাডমিনকে যাচাই করতে হবে",
+ "Current password": "বর্তমান পাসওয়ার্ড",
+ "Needed only to change your phone number.": "শুধু ফোন নম্বর বদলাতে লাগবে।"
 }
