@@ -1,4 +1,5 @@
 import "server-only";
+import { createSslSession, sslcommerzConfigured } from "@/server/payments/sslcommerz";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { BusinessError } from "@/server/api";
@@ -62,7 +63,7 @@ async function releaseListing(db: Prisma.TransactionClient, listingId: string) {
 
 /** Cancel unpaid purchases older than `before`, with their open payments, and free the listings. */
 export async function expireStalePayments(before: Date) {
-  const stale = await prisma.transaction.findMany({ where: { status: "AWAITING_PAYMENT", createdAt: { lt: before } }, take: 50 });
+  const stale = await prisma.transaction.findMany({ where: { status: "AWAITING_PAYMENT", createdAt: { lt: before }, payments: { none: { status: "PROCESSING" } } }, take: 50 });
   for (const t of stale) {
     await prisma.$transaction(async (tx) => {
       const moved = await tx.transaction.updateMany({
@@ -99,6 +100,10 @@ export async function createPurchase(input: { listingId: string; buyerId: string
   const graceEndsAt = addHours(scheduledEnd, GRACE_HOURS);
 
   const amountDue = isHardcopy ? totals.fee : totals.total;
+
+  // SSLCommerz when a store is configured; the mock gateway only outside live mode
+  const gateway = sslcommerzConfigured() ? "SSLCOMMERZ" : "MOCK";
+  if (gateway === "MOCK" && process.env.PAYMENT_MODE === "live") throw new BusinessError("Online payment is not configured", { status: 503 });
 
   const { txn, payment } = await prisma.$transaction(async (tx) => {
     // Atomic claim: only one buyer can move the listing out of ACTIVE
@@ -140,7 +145,7 @@ export async function createPurchase(input: { listingId: string; buyerId: string
       data: {
         transactionId: created.id,
         kind: isHardcopy ? "PLATFORM_FEE" : "FULL_PAYMENT",
-        gateway: "MOCK",
+        gateway,
         amount: amountDue,
         currency: "BDT",
         status: "INITIATED",
@@ -159,7 +164,20 @@ export async function createPurchase(input: { listingId: string; buyerId: string
     data: { transactionId: txn.id },
   });
 
-  return { transaction: txn, paymentId: payment.id, amountDue: amountDue.toString(), checkoutUrl: `/checkout/mock?payment=${payment.id}` };
+  let checkoutUrl = `/checkout/mock?payment=${payment.id}`;
+  if (gateway === "SSLCOMMERZ") {
+    try {
+      const buyer = await prisma.user.findUniqueOrThrow({ where: { id: input.buyerId }, select: { name: true, email: true, phone: true } });
+      const session = await createSslSession({ paymentId: payment.id, amount: amountDue.toString(), productName: listing.title, customer: buyer });
+      await prisma.payment.update({ where: { id: payment.id }, data: { gatewayRef: session.gatewayRef, status: "PENDING" } });
+      checkoutUrl = session.redirectUrl;
+    } catch (err) {
+      // No payment page means no order: release the ticket straight away
+      await markPaymentOutcome({ paymentId: payment.id, status: "FAILED", raw: { reason: "session_failed" } });
+      throw err;
+    }
+  }
+  return { transaction: txn, paymentId: payment.id, amountDue: amountDue.toString(), checkoutUrl };
 }
 
 /** Called by payment callback/webhook. Idempotent; moves txn to PAYMENT_CONFIRMED. */

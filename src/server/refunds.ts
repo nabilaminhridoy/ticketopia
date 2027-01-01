@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { BusinessError } from "@/server/api";
 import { genCode } from "@/lib/utils";
+import { refundStatus } from "@/server/payments/sslcommerz";
 import { gatewayFor, type GatewayName } from "@/server/payments/gateways";
 import { notify } from "@/server/notifications";
 import { audit } from "@/server/audit";
@@ -95,8 +96,10 @@ export async function reviewRefund(input: { refundId: string; adminId: string; a
   const refundAmount = new Prisma.Decimal(refund.transaction.ticketPrice); // fee is ordinarily non-refundable
   const idem = idempotencyKeyFor("refund", refund.id, refundAmount.toString());
 
-  const rt = await prisma.refundTransaction.create({
-    data: {
+  const rt = await prisma.refundTransaction.upsert({
+    where: { idempotencyKey: idem },
+    update: { status: "PROCESSING" },
+    create: {
       refundRequestId: refund.id,
       paymentId: payment.id,
       gateway: gateway.name,
@@ -109,23 +112,43 @@ export async function reviewRefund(input: { refundId: string; adminId: string; a
 
   try {
     const result = await gateway.refund({ gatewayRef: payment.gatewayRef ?? payment.id, amount: refundAmount, idempotencyKey: idem });
-    await prisma.refundTransaction.update({ where: { id: rt.id }, data: { status: "SUCCEEDED", gatewayRef: result.gatewayRef, rawPayload: JSON.stringify(result.raw ?? {}) } });
-    await prisma.refundRequest.update({ where: { id: refund.id }, data: { status: "PROCESSED", decidedAt: new Date() } });
-    await prisma.payment.update({ where: { id: payment.id }, data: { status: "REFUNDED" } });
-    await prisma.ledgerEntry.create({
-      data: { transactionId: refund.transactionId, type: "REFUND", account: "REFUND_OUT", debit: refundAmount, currency: "BDT", note: `Refund ${refund.code} through original payment route (${gateway.name})` },
-    });
-    if (input.waiveFee) {
-      await prisma.ledgerEntry.create({
-        data: { transactionId: refund.transactionId, type: "REFUND", account: "PLATFORM_REVENUE", debit: refund.transaction.platformFee, currency: "BDT", note: "Platform fee refunded (platform-caused failure exception)" },
-      });
-    }
-    await notify({ userId: refund.requesterId, category: "REFUND", title: "Refund processed", body: `Refund ${refund.code} of ৳${refundAmount.toString()} was processed to your original payment route.`, data: { transactionId: refund.transactionId } });
-    await audit({ action: "REFUND_PROCESSED", actorId: input.adminId, entityType: "RefundRequest", entityId: refund.id, meta: { amount: refundAmount.toString(), gateway: gateway.name } });
+    const done = result.status === "SUCCEEDED";
+    await prisma.refundTransaction.update({ where: { id: rt.id }, data: { status: result.status, gatewayRef: result.gatewayRef, rawPayload: JSON.stringify({ ...result.raw, waiveFee: !!input.waiveFee }) } });
+    if (!done) return { status: "PROCESSING" };
+    await finishRefund(rt.id);
     return { status: "PROCESSED" };
   } catch (err) {
     await prisma.refundTransaction.update({ where: { id: rt.id }, data: { status: "FAILED", rawPayload: JSON.stringify({ error: String(err) }) } });
     await prisma.refundRequest.update({ where: { id: refund.id }, data: { status: "FAILED" } });
     throw new BusinessError(`Refund execution failed: ${String(err)}`, { code: "REFUND_EXECUTION_FAILED" });
+  }
+}
+
+/** Record a refund the gateway has confirmed. Safe to call twice. */
+async function finishRefund(refundTransactionId: string) {
+  const rt = await prisma.refundTransaction.findUniqueOrThrow({ where: { id: refundTransactionId }, include: { refundRequest: { include: { transaction: true } } } });
+  const refund = rt.refundRequest;
+  const claim = await prisma.refundRequest.updateMany({ where: { id: refund.id, status: "PROCESSING" }, data: { status: "PROCESSED", decidedAt: new Date() } });
+  if (claim.count !== 1) return;
+  await prisma.refundTransaction.update({ where: { id: rt.id }, data: { status: "SUCCEEDED" } });
+  if (rt.paymentId) await prisma.payment.update({ where: { id: rt.paymentId }, data: { status: "REFUNDED" } });
+  await prisma.ledgerEntry.create({ data: { transactionId: refund.transactionId, type: "REFUND", account: "REFUND_OUT", debit: rt.amount, currency: "BDT", note: `Refund ${refund.code} through original payment route (${rt.gateway})` } });
+  if (JSON.parse(rt.rawPayload).waiveFee) {
+    await prisma.ledgerEntry.create({ data: { transactionId: refund.transactionId, type: "REFUND", account: "PLATFORM_REVENUE", debit: refund.transaction.platformFee, currency: "BDT", note: "Platform fee refunded (platform-caused failure exception)" } });
+  }
+  await notify({ userId: refund.requesterId, category: "REFUND", title: "Refund processed", body: `Refund ${refund.code} of ৳${rt.amount.toString()} was processed to your original payment route.`, data: { transactionId: refund.transactionId } });
+  await audit({ action: "REFUND_PROCESSED", entityType: "RefundRequest", entityId: refund.id, meta: { amount: rt.amount.toString(), gateway: rt.gateway } });
+}
+
+/** Called by the worker: ask SSLCommerz about refunds it has accepted but not yet completed. */
+export async function settlePendingRefunds() {
+  const pending = await prisma.refundTransaction.findMany({ where: { gateway: "SSLCOMMERZ", status: "PROCESSING", gatewayRef: { not: null } }, take: 20 });
+  for (const rt of pending) {
+    const status = await refundStatus(rt.gatewayRef!);
+    if (status === "refunded") await finishRefund(rt.id);
+    else if (status === "cancelled") {
+      await prisma.refundTransaction.update({ where: { id: rt.id }, data: { status: "FAILED" } });
+      await prisma.refundRequest.update({ where: { id: rt.refundRequestId }, data: { status: "FAILED" } });
+    }
   }
 }

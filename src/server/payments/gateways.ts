@@ -4,6 +4,7 @@ type PaymentStatusT = "INITIATED" | "PENDING" | "PROCESSING" | "SUCCEEDED" | "FA
 import { prisma } from "@/lib/db";
 import { BusinessError } from "@/server/api";
 import { hmacSign } from "@/server/auth";
+import { refundSsl } from "@/server/payments/sslcommerz";
 import { sessionSecret } from "@/server/secret";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -88,16 +89,16 @@ class SslcommerzGateway implements PaymentGateway {
   readonly name = "SSLCOMMERZ" as const;
   readonly mode: "SANDBOX" | "LIVE" | "SIMULATED" = process.env.PAYMENT_MODE === "live" ? "LIVE" : "SANDBOX";
 
-  private requireCreds() {
-    if (!process.env.SSLCOMMERZ_STORE_ID || !process.env.SSLCOMMERZ_STORE_PASSWORD) {
-      throw new BusinessError("SSLCommerz credentials are not configured. Set SSLCOMMERZ_* environment variables.", { code: "GATEWAY_UNCONFIGURED" });
-    }
-  }
+  // Sessions and callbacks need order and customer data: see sslcommerz.ts and sslcommerz-callback.ts
+  async createSession(): Promise<never> { throw new BusinessError("Use createSslSession"); }
+  async verifyCallback(): Promise<never> { throw new BusinessError("Use settleSslPayment"); }
 
-  async createSession(_input: { paymentId: string; amount: Prisma.Decimal; currency: string; callbackUrl: string }): Promise<{ redirectUrl: string; gatewayRef: string }> { this.requireCreds(); throw new BusinessError("SSLCommerz integration pending credentials.", { code: "GATEWAY_NOT_INTEGRATED" }); }
-  async verifyCallback(_input: { paymentId: string; gatewayRef: string; params: Record<string, string> }): Promise<{ status: PaymentStatusT; raw: Record<string, unknown> }> { this.requireCreds(); throw new BusinessError("SSLCommerz integration pending.", { code: "GATEWAY_NOT_INTEGRATED" }); }
-  async refund(_input: { gatewayRef: string; amount: Prisma.Decimal; idempotencyKey: string }): Promise<{ status: "SUCCEEDED" | "FAILED" | "PROCESSING"; gatewayRef: string; raw?: Record<string, unknown> }> { this.requireCreds(); throw new BusinessError("SSLCommerz integration pending.", { code: "GATEWAY_NOT_INTEGRATED" }); }
-  verifyWebhookSignature(_raw: string, _sig: string) { return false; }
+  /** SSLCommerz only accepts the request here; completion is confirmed later. */
+  async refund(input: { gatewayRef: string; amount: Prisma.Decimal; idempotencyKey: string }) {
+    const ref = await refundSsl({ bankTranId: input.gatewayRef, amount: input.amount.toString(), reference: input.idempotencyKey });
+    return { status: "PROCESSING" as const, gatewayRef: ref, raw: { gateway: "sslcommerz" } };
+  }
+  verifyWebhookSignature() { return false; }
 }
 
 function params_outcome(params: Record<string, string>): "success" | "fail" | "cancel" {

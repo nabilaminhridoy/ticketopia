@@ -28,7 +28,9 @@ export function BuyButton({ listingId, disabled, disabledReason }: { listingId: 
         return;
       }
       push("info", "Purchase created - redirecting to secure checkout…");
-      router.push(json.data.checkoutUrl);
+      // SSLCommerz is another website, so leave the app for it
+      if (json.data.checkoutUrl.startsWith("http")) window.location.assign(json.data.checkoutUrl);
+      else router.push(json.data.checkoutUrl);
     } catch {
       setError("Network error - please try again");
       setLoading(false);

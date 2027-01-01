@@ -21,7 +21,9 @@ function api(req: NextRequest, host: string, isApi: boolean) {
   const origin = req.headers.get("origin");
   const allowed = !!origin && allowedOrigin(origin, host);
   const safe = ["GET", "HEAD", "OPTIONS"].includes(req.method);
-  if (origin && !allowed && !safe) return new NextResponse(null, { status: 403 });
+  // The payment gateway posts from its own origin; those routes verify with it directly
+  const gatewayCallback = /^(\/api)?\/payments\/sslcommerz\//.test(pathname);
+  if (origin && !allowed && !safe && !gatewayCallback) return new NextResponse(null, { status: 403 });
 
   let res: NextResponse;
   if (req.method === "OPTIONS") res = new NextResponse(null, { status: 204 });

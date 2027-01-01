@@ -25,6 +25,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ gateway
   const gw = gateway.toUpperCase() as GatewayNameT;
   if (!["MOCK", "BKASH", "SSLCOMMERZ"].includes(gw)) return fail("Unknown gateway", 404);
 
+  // SSLCommerz has its own verified callbacks; our HMAC must never confirm its payments
+  if (gw === "SSLCOMMERZ") return fail("Use the SSLCommerz callback routes", 404);
   if (gw === "MOCK" && process.env.PAYMENT_MODE === "live") return fail("Mock gateway is disabled in live mode", 403);
 
   const expected = Buffer.from(webhookSignatureFor(rawBody, gw));

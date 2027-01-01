@@ -18,6 +18,14 @@ Ticketopia is not a primary booking platform. A ticket can be sold only when the
 
 **Identity verification:** three steps with a camera-only selfie and GPS location. A browser cannot prove a selfie is genuine, so an admin reviews each one.
 
+## SSLCommerz payments
+
+1. Create a free [sandbox store](https://developer.sslcommerz.com/registration/).
+2. Set `SSLCOMMERZ_STORE_ID`, `SSLCOMMERZ_STORE_PASSWORD` and `APP_URL` in `.env`. Without them the mock gateway is used.
+3. For live payments set `PAYMENT_MODE=live`, register your server's public IP with SSLCommerz for refunds, and set the IPN URL to `<API URL>/payments/sslcommerz/ipn`.
+
+Orders are confirmed only after the server checks the payment with SSLCommerz. Risky payments are held (audit action `PAYMENT_RISK_HOLD`) for an admin to cancel and refund. Run the worker so refunds get confirmed.
+
 ## Stack
 
 Next.js 16 · React 19 · TypeScript 6 · Tailwind CSS 4 · Prisma 7 · PostgreSQL · Zod 4 · Vitest 5 · Node.js 24

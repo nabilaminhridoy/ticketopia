@@ -3,6 +3,7 @@
 // Documented deviation: no Redis in this environment; the same Job model carries
 // idempotency keys, retries and history, and in production the transport swaps to
 // BullMQ without touching business services.
+import { settlePendingRefunds } from "@/server/refunds";
 import { prisma } from "../src/lib/db";
 import { enqueue, runDueJobs } from "../src/server/jobs/scheduler";
 
@@ -35,3 +36,6 @@ async function main(): Promise<void> {
 }
 
 void main();
+
+// Refunds accepted by SSLCommerz are confirmed by asking again later
+setInterval(() => { settlePendingRefunds().catch((err) => console.error("[worker] refund check failed", err)); }, 60000);

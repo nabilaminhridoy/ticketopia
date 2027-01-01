@@ -673,5 +673,9 @@
  "17 digits": "১৭ সংখ্যা",
  "10, 13 or 17 digits": "১০, ১৩ বা ১৭ সংখ্যা",
  "Look straight at the camera in good light. Your GPS location is saved with the photo for review.": "ভালো আলোতে সরাসরি ক্যামেরার দিকে তাকান। যাচাইয়ের জন্য ছবির সাথে আপনার জিপিএস অবস্থান সংরক্ষণ হবে।",
- "Identity verification also collects date of birth, nationality, document dates and the GPS location where the live selfie is taken.": "পরিচয় যাচাইয়ে জন্ম তারিখ, জাতীয়তা, নথির তারিখ এবং লাইভ সেলফি তোলার জিপিএস অবস্থানও নেওয়া হয়।"
+ "Identity verification also collects date of birth, nationality, document dates and the GPS location where the live selfie is taken.": "পরিচয় যাচাইয়ে জন্ম তারিখ, জাতীয়তা, নথির তারিখ এবং লাইভ সেলফি তোলার জিপিএস অবস্থানও নেওয়া হয়।",
+ "Payment under review": "পেমেন্ট যাচাই চলছে",
+ "Your payment was received and is being checked. Please do not pay again.": "আপনার পেমেন্ট পাওয়া গেছে, যাচাই চলছে। আবার পেমেন্ট করবেন না।",
+ "Payment not confirmed yet": "পেমেন্ট এখনো নিশ্চিত হয়নি",
+ "We could not confirm the payment yet. Check back in a few minutes before trying again.": "পেমেন্ট এখনো নিশ্চিত করা যায়নি। আবার চেষ্টা করার আগে কয়েক মিনিট পর দেখুন।"
 }

@@ -62,6 +62,8 @@ export default async function PurchaseDetailPage({ params, searchParams }: Props
 
       {sp.payment === "failed" && <Alert tone="red" title="Payment failed">The payment was not completed. The transaction was cancelled - you can start a new purchase.</Alert>}
       {sp.payment === "cancelled" && <Alert tone="amber" title="Payment cancelled">You cancelled the payment. The transaction was closed.</Alert>}
+      {sp.payment === "review" && <Alert tone="amber" title="Payment under review">Your payment was received and is being checked. Please do not pay again.</Alert>}
+      {sp.payment === "pending" && <Alert tone="amber" title="Payment not confirmed yet">We could not confirm the payment yet. Check back in a few minutes before trying again.</Alert>}
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-6">
