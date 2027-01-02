@@ -441,7 +441,7 @@ async function main() {
     await prisma.payment.upsert({
       where: { idempotencyKey: `seed-pay-${txn.id}` },
       update: { status: "SUCCEEDED" },
-      create: { transactionId: txn.id, kind: "FULL_PAYMENT", gateway: "MOCK", gatewayRef: "MOCKPAY-SEEDDEMO01", method: "bkash", amount: total, currency: "BDT", status: "SUCCEEDED", mode: "SANDBOX", idempotencyKey: `seed-pay-${txn.id}`, rawPayload: JSON.stringify({ seeded: true }) },
+      create: { transactionId: txn.id, kind: "FULL_PAYMENT", gateway: "SSLCOMMERZ", gatewayRef: "SEED-DEMO-01", method: "bkash", amount: total, currency: "BDT", status: "SUCCEEDED", mode: "SANDBOX", idempotencyKey: `seed-pay-${txn.id}`, rawPayload: JSON.stringify({ seeded: true }) },
     });
     await prisma.fulfillmentRecord.upsert({
       where: { transactionId: txn.id },
@@ -490,7 +490,7 @@ async function main() {
     await prisma.payment.upsert({
       where: { idempotencyKey: `seed-pay-${txnH.id}` },
       update: { status: "SUCCEEDED" },
-      create: { transactionId: txnH.id, kind: "PLATFORM_FEE", gateway: "MOCK", gatewayRef: "MOCKPAY-SEEDDEMO02", method: "bkash", amount: feeBus, currency: "BDT", status: "SUCCEEDED", mode: "SANDBOX", idempotencyKey: `seed-pay-${txnH.id}` },
+      create: { transactionId: txnH.id, kind: "PLATFORM_FEE", gateway: "SSLCOMMERZ", gatewayRef: "SEED-DEMO-02", method: "bkash", amount: feeBus, currency: "BDT", status: "SUCCEEDED", mode: "SANDBOX", idempotencyKey: `seed-pay-${txnH.id}` },
     });
     await prisma.fulfillmentRecord.upsert({
       where: { transactionId: txnH.id },

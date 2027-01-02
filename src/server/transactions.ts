@@ -1,5 +1,7 @@
 import "server-only";
-import { createSslSession, sslcommerzConfigured } from "@/server/payments/sslcommerz";
+import { createSslSession } from "@/server/payments/sslcommerz";
+import { createBkashPayment } from "@/server/payments/bkash";
+import { availableGateways, type GatewayName } from "@/server/payments/gateways";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { BusinessError } from "@/server/api";
@@ -79,7 +81,7 @@ export async function expireStalePayments(before: Date) {
 }
 
 /** Buyer purchases an ACTIVE listing. Price/fee computed server-side only. */
-export async function createPurchase(input: { listingId: string; buyerId: string; ip?: string }) {
+export async function createPurchase(input: { listingId: string; buyerId: string; ip?: string; gateway?: GatewayName }) {
   const listing = await prisma.listing.findUnique({
     where: { id: input.listingId },
     include: { ticket: { include: { eligibility: true } }, seller: { include: { sellerProfile: true } } },
@@ -101,9 +103,10 @@ export async function createPurchase(input: { listingId: string; buyerId: string
 
   const amountDue = isHardcopy ? totals.fee : totals.total;
 
-  // SSLCommerz when a store is configured; the mock gateway only outside live mode
-  const gateway = sslcommerzConfigured() ? "SSLCOMMERZ" : "MOCK";
-  if (gateway === "MOCK" && process.env.PAYMENT_MODE === "live") throw new BusinessError("Online payment is not configured", { status: 503 });
+  const available = availableGateways();
+  if (available.length === 0) throw new BusinessError("Online payment is not configured", { status: 503 });
+  const gateway = input.gateway ?? available[0];
+  if (!available.includes(gateway)) throw new BusinessError("That payment method is not available");
 
   const { txn, payment } = await prisma.$transaction(async (tx) => {
     // Atomic claim: only one buyer can move the listing out of ACTIVE
@@ -164,18 +167,19 @@ export async function createPurchase(input: { listingId: string; buyerId: string
     data: { transactionId: txn.id },
   });
 
-  let checkoutUrl = `/checkout/mock?payment=${payment.id}`;
-  if (gateway === "SSLCOMMERZ") {
-    try {
-      const buyer = await prisma.user.findUniqueOrThrow({ where: { id: input.buyerId }, select: { name: true, email: true, phone: true } });
-      const session = await createSslSession({ paymentId: payment.id, amount: amountDue.toString(), productName: listing.title, customer: buyer });
-      await prisma.payment.update({ where: { id: payment.id }, data: { gatewayRef: session.gatewayRef, status: "PENDING" } });
-      checkoutUrl = session.redirectUrl;
-    } catch (err) {
-      // No payment page means no order: release the ticket straight away
-      await markPaymentOutcome({ paymentId: payment.id, status: "FAILED", raw: { reason: "session_failed" } });
-      throw err;
-    }
+  let checkoutUrl = "";
+  try {
+    const buyer = await prisma.user.findUniqueOrThrow({ where: { id: input.buyerId }, select: { name: true, email: true, phone: true } });
+    const session =
+      gateway === "BKASH"
+        ? await createBkashPayment({ paymentId: payment.id, amount: amountDue.toString(), payer: buyer.phone?.slice(-11) || "ticketopia" })
+        : await createSslSession({ paymentId: payment.id, amount: amountDue.toString(), productName: listing.title, customer: buyer });
+    await prisma.payment.update({ where: { id: payment.id }, data: { gatewayRef: session.gatewayRef, status: "PENDING" } });
+    checkoutUrl = session.redirectUrl;
+  } catch (err) {
+    // No payment page means no order: release the ticket straight away
+    await markPaymentOutcome({ paymentId: payment.id, status: "FAILED", raw: { reason: "session_failed" } });
+    throw err;
   }
   return { transaction: txn, paymentId: payment.id, amountDue: amountDue.toString(), checkoutUrl };
 }

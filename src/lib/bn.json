@@ -677,5 +677,11 @@
  "Payment under review": "পেমেন্ট যাচাই চলছে",
  "Your payment was received and is being checked. Please do not pay again.": "আপনার পেমেন্ট পাওয়া গেছে, যাচাই চলছে। আবার পেমেন্ট করবেন না।",
  "Payment not confirmed yet": "পেমেন্ট এখনো নিশ্চিত হয়নি",
- "We could not confirm the payment yet. Check back in a few minutes before trying again.": "পেমেন্ট এখনো নিশ্চিত করা যায়নি। আবার চেষ্টা করার আগে কয়েক মিনিট পর দেখুন।"
+ "We could not confirm the payment yet. Check back in a few minutes before trying again.": "পেমেন্ট এখনো নিশ্চিত করা যায়নি। আবার চেষ্টা করার আগে কয়েক মিনিট পর দেখুন।",
+ "Pay with bKash": "বিকাশে পেমেন্ট করুন",
+ "Pay with SSLCommerz": "SSLCommerz-এ পেমেন্ট করুন",
+ "Online payment is not available right now.": "এখন অনলাইন পেমেন্ট চালু নেই।",
+ "E-tickets: buyer pays resale price + platform fee online. Hardcopy: buyer pays the platform fee online and the ticket price directly to the seller at handover (or courier COD where supported). Online payments are processed by bKash or SSLCommerz.": "ই-টিকিট: ক্রেতা অনলাইনে রিসেল মূল্য ও প্ল্যাটফর্ম ফি দেন। হার্ডকপি: ফি অনলাইনে, আর টিকিটের দাম হাতে পাওয়ার সময় সরাসরি বিক্রেতাকে দেন। অনলাইন পেমেন্ট বিকাশ বা SSLCommerz-এর মাধ্যমে হয়।",
+ "Secrets live only in server-side environment configuration, never in the browser. Every payment is verified with the provider, payments are idempotent to prevent double charges, and reconciliation records every gateway interaction.": "গোপন কী শুধু সার্ভারে থাকে, ব্রাউজারে নয়। প্রতিটি পেমেন্ট প্রদানকারীর কাছে যাচাই হয়, একই পেমেন্ট দুবার কাটে না, আর প্রতিটি লেনদেন মিলিয়ে রাখা হয়।",
+ "E-tickets (online copy): buyer pays resale price + fee online through bKash or SSLCommerz.": "ই-টিকিট: ক্রেতা রিসেল মূল্য ও ফি অনলাইনে দেন (এই সংস্করণে )।"
 }

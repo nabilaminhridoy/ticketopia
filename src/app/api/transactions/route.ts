@@ -4,15 +4,15 @@ import { z } from "zod";
 import { createPurchase } from "@/server/transactions";
 import { prisma } from "@/lib/db";
 
-const schema = z.object({ listingId: z.string() });
+const schema = z.object({ listingId: z.string(), gateway: z.enum(["BKASH", "SSLCOMMERZ"]).optional() });
 
 /** POST /api/transactions - buyer initiates a purchase. */
 export async function POST(req: Request) {
   return handle(async () => {
     const user = await requireUser();
     if (!user.emailVerifiedAt) throw new BusinessError("Verify your email before purchasing", { status: 403 });
-    const { listingId } = schema.parse(await req.json());
-    const result = await createPurchase({ listingId, buyerId: user.id, ip: req.headers.get("x-forwarded-for") ?? undefined });
+    const { listingId, gateway } = schema.parse(await req.json());
+    const result = await createPurchase({ listingId, gateway, buyerId: user.id, ip: req.headers.get("x-forwarded-for") ?? undefined });
     return ok(result);
   });
 }

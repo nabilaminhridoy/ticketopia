@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db";
 import { BusinessError } from "@/server/api";
 import { genCode } from "@/lib/utils";
 import { refundStatus } from "@/server/payments/sslcommerz";
-import { gatewayFor, type GatewayName } from "@/server/payments/gateways";
+import { gatewayFor } from "@/server/payments/gateways";
 import { notify } from "@/server/notifications";
 import { audit } from "@/server/audit";
 import { idempotencyKeyFor } from "@/server/policy/engine";
@@ -78,6 +78,7 @@ export async function reviewRefund(input: { refundId: string; adminId: string; a
   const alreadyRefunded = await prisma.refundTransaction.findFirst({ where: { refundRequestId: refund.id, status: "SUCCEEDED" } });
   if (alreadyRefunded) throw new BusinessError("Duplicate refund execution blocked (idempotency)", { code: "DUPLICATE_REFUND_EXECUTION" });
 
+  const gateway = gatewayFor(payment.gateway);
   // Claim the request so two approvals cannot both send money
   const claim = await prisma.refundRequest.updateMany({
     where: { id: refund.id, status: { in: ["REQUESTED", "UNDER_REVIEW", "FAILED"] } },
@@ -92,7 +93,6 @@ export async function reviewRefund(input: { refundId: string; adminId: string; a
   }
   await prisma.sellerPayout.updateMany({ where: { transactionId: refund.transactionId }, data: { status: "ON_HOLD" } });
 
-  const gateway = gatewayFor((payment.gateway as GatewayName) ?? "MOCK");
   const refundAmount = new Prisma.Decimal(refund.transaction.ticketPrice); // fee is ordinarily non-refundable
   const idem = idempotencyKeyFor("refund", refund.id, refundAmount.toString());
 

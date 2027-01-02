@@ -1,113 +1,37 @@
 import "server-only";
-import { Prisma } from "@prisma/client";
-type PaymentStatusT = "INITIATED" | "PENDING" | "PROCESSING" | "SUCCEEDED" | "FAILED" | "CANCELLED" | "REFUNDED";
-import { prisma } from "@/lib/db";
+import type { Prisma } from "@prisma/client";
 import { BusinessError } from "@/server/api";
-import { hmacSign } from "@/server/auth";
-import { refundSsl } from "@/server/payments/sslcommerz";
-import { sessionSecret } from "@/server/secret";
+import { bkashConfigured, refundBkash } from "@/server/payments/bkash";
+import { refundSsl, sslcommerzConfigured } from "@/server/payments/sslcommerz";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Payment provider abstraction.
-// - MockGateway (this build): sandbox/mock, clearly labelled; NEVER claims a real
-//   bKash/SSLCommerz response in LIVE mode.
-// - BkashGateway / SslcommerzGateway: interfaces implemented, credentials-driven;
-//   without credentials they refuse to initialize (documented limitation).
-// Every gateway call is idempotent via payment.idempotencyKey.
-// ─────────────────────────────────────────────────────────────────────────────
+/** Only real providers, each in its own sandbox or live environment (PAYMENT_MODE). */
+export type GatewayName = "BKASH" | "SSLCOMMERZ";
 
-export type GatewayName = "MOCK" | "BKASH" | "SSLCOMMERZ";
-
-export interface PaymentGateway {
-  readonly name: GatewayName;
-  readonly mode: "SANDBOX" | "LIVE" | "SIMULATED";
-  /** Create a payment session; returns a redirect URL (mock: internal checkout page). */
-  createSession(input: { paymentId: string; amount: Prisma.Decimal; currency: string; callbackUrl: string }): Promise<{ redirectUrl: string; gatewayRef: string }>;
-  /** Verify the outcome of a gateway redirect/callback. */
-  verifyCallback(input: { paymentId: string; gatewayRef: string; params: Record<string, string> }): Promise<{ status: PaymentStatusT; raw: Record<string, unknown> }>;
-  /** Refund an already-successful payment. Idempotent by refundIdempotencyKey. */
-  refund(input: { gatewayRef: string; amount: Prisma.Decimal; idempotencyKey: string }): Promise<{ status: "SUCCEEDED" | "FAILED" | "PROCESSING"; gatewayRef: string; raw?: Record<string, unknown> }>;
-  verifyWebhookSignature(rawBody: string, signature: string): boolean;
+export function availableGateways(): GatewayName[] {
+  return [...(bkashConfigured() ? ["BKASH" as const] : []), ...(sslcommerzConfigured() ? ["SSLCOMMERZ" as const] : [])];
 }
 
-export function gatewayFor(name: GatewayName): PaymentGateway {
-  if (name === "MOCK") return new MockGateway();
-  if (name === "BKASH") return new BkashGateway();
-  if (name === "SSLCOMMERZ") return new SslcommerzGateway();
-  throw new BusinessError(`Unknown gateway ${name}`);
-}
-
-/**
- * Mock gateway - deterministic sandbox behaviour for development and demos.
- * Success/failure is driven by an explicit user action on the internal checkout
- * page, never by silent auto-success in the payment path itself.
- */
-class MockGateway implements PaymentGateway {
-  readonly name = "MOCK" as const;
-  readonly mode: "SANDBOX" | "LIVE" | "SIMULATED" = process.env.PAYMENT_MODE === "live" ? "LIVE" : "SANDBOX";
-
-  async createSession(input: { paymentId: string; amount: Prisma.Decimal; currency: string; callbackUrl: string }) {
-    const gatewayRef = `MOCKPAY-${hmacSign(input.paymentId, sessionSecret()).slice(0, 14).toUpperCase()}`;
-    return { redirectUrl: `/checkout/mock?payment=${input.paymentId}&ref=${gatewayRef}`, gatewayRef };
+export function gatewayFor(name: string) {
+  const mode = process.env.PAYMENT_MODE === "live" ? ("LIVE" as const) : ("SANDBOX" as const);
+  if (name === "SSLCOMMERZ") {
+    return {
+      name, mode,
+      /** SSLCommerz accepts the request here and confirms completion later. */
+      async refund(input: { gatewayRef: string; amount: Prisma.Decimal; idempotencyKey: string }) {
+        const ref = await refundSsl({ bankTranId: input.gatewayRef, amount: input.amount.toString(), reference: input.idempotencyKey });
+        return { status: "PROCESSING" as const, gatewayRef: ref, raw: { gateway: "sslcommerz" } };
+      },
+    };
   }
-
-  async verifyCallback(input: { paymentId: string; gatewayRef: string; params: Record<string, string> }): Promise<{ status: PaymentStatusT; raw: Record<string, unknown> }> {
-    const outcome = params_outcome(input.params);
-    if (outcome === "success") {
-      return { status: 'SUCCEEDED', raw: { gateway: "mock", ref: input.gatewayRef, verified: true, trxId: input.params.trxId ?? "" } };
-    }
-    if (outcome === "fail") return { status: 'FAILED', raw: { gateway: "mock", ref: input.gatewayRef, reason: input.params.reason ?? "declined" } };
-    return { status: 'CANCELLED', raw: { gateway: "mock", ref: input.gatewayRef, reason: "user_cancelled" } };
+  if (name === "BKASH") {
+    return {
+      name, mode,
+      async refund(input: { gatewayRef: string; amount: Prisma.Decimal; idempotencyKey: string }) {
+        const [paymentID, trxID] = input.gatewayRef.split(":");
+        const ref = await refundBkash({ paymentID, trxID, amount: input.amount.toString() });
+        return { status: "SUCCEEDED" as const, gatewayRef: ref, raw: { gateway: "bkash" } };
+      },
+    };
   }
-
-  async refund(input: { gatewayRef: string; amount: Prisma.Decimal; idempotencyKey: string }) {
-    return { status: "SUCCEEDED" as const, gatewayRef: `MOCKREFUND-${hmacSign(input.idempotencyKey, sessionSecret()).slice(0, 12).toUpperCase()}`, raw: { gateway: "mock", amount: input.amount.toString() } };
-  }
-
-  verifyWebhookSignature(rawBody: string, signature: string) {
-    return hmacSign(rawBody, sessionSecret()).slice(0, 32) === signature;
-  }
-}
-
-class BkashGateway implements PaymentGateway {
-  readonly name = "BKASH" as const;
-  readonly mode: "SANDBOX" | "LIVE" | "SIMULATED" = process.env.PAYMENT_MODE === "live" ? "LIVE" : "SANDBOX";
-
-  private requireCreds() {
-    if (!process.env.BKASH_APP_KEY || !process.env.BKASH_APP_SECRET || !process.env.BKASH_USERNAME || !process.env.BKASH_PASSWORD) {
-      throw new BusinessError("bKash credentials are not configured. Set BKASH_* environment variables - the platform will not fabricate gateway responses.", { code: "GATEWAY_UNCONFIGURED" });
-    }
-  }
-
-  async createSession(_input: { paymentId: string; amount: Prisma.Decimal; currency: string; callbackUrl: string }): Promise<{ redirectUrl: string; gatewayRef: string }> { this.requireCreds(); throw new BusinessError("bKash live integration pending provider agreement & credentials.", { code: "GATEWAY_NOT_INTEGRATED" }); }
-  async verifyCallback(_input: { paymentId: string; gatewayRef: string; params: Record<string, string> }): Promise<{ status: PaymentStatusT; raw: Record<string, unknown> }> { this.requireCreds(); throw new BusinessError("bKash integration pending.", { code: "GATEWAY_NOT_INTEGRATED" }); }
-  async refund(_input: { gatewayRef: string; amount: Prisma.Decimal; idempotencyKey: string }): Promise<{ status: "SUCCEEDED" | "FAILED" | "PROCESSING"; gatewayRef: string; raw?: Record<string, unknown> }> { this.requireCreds(); throw new BusinessError("bKash integration pending.", { code: "GATEWAY_NOT_INTEGRATED" }); }
-  verifyWebhookSignature(_raw: string, _sig: string) { return false; }
-}
-
-class SslcommerzGateway implements PaymentGateway {
-  readonly name = "SSLCOMMERZ" as const;
-  readonly mode: "SANDBOX" | "LIVE" | "SIMULATED" = process.env.PAYMENT_MODE === "live" ? "LIVE" : "SANDBOX";
-
-  // Sessions and callbacks need order and customer data: see sslcommerz.ts and sslcommerz-callback.ts
-  async createSession(): Promise<never> { throw new BusinessError("Use createSslSession"); }
-  async verifyCallback(): Promise<never> { throw new BusinessError("Use settleSslPayment"); }
-
-  /** SSLCommerz only accepts the request here; completion is confirmed later. */
-  async refund(input: { gatewayRef: string; amount: Prisma.Decimal; idempotencyKey: string }) {
-    const ref = await refundSsl({ bankTranId: input.gatewayRef, amount: input.amount.toString(), reference: input.idempotencyKey });
-    return { status: "PROCESSING" as const, gatewayRef: ref, raw: { gateway: "sslcommerz" } };
-  }
-  verifyWebhookSignature() { return false; }
-}
-
-function params_outcome(params: Record<string, string>): "success" | "fail" | "cancel" {
-  const v = (params.outcome ?? params.status ?? "").toLowerCase();
-  if (v === "success" || v === "succeeded") return "success";
-  if (v === "fail" || v === "failed") return "fail";
-  return "cancel";
-}
-
-export function webhookSignatureFor(rawBody: string, gateway: string): string {
-  return hmacSign(rawBody, `${sessionSecret()}:${gateway}`).slice(0, 32);
+  throw new BusinessError("This order was paid through a gateway that is no longer supported");
 }

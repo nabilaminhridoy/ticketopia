@@ -21,7 +21,7 @@ Ticketopia is not a primary booking platform. A ticket can be sold only when the
 ## SSLCommerz payments
 
 1. Create a free [sandbox store](https://developer.sslcommerz.com/registration/).
-2. Set `SSLCOMMERZ_STORE_ID`, `SSLCOMMERZ_STORE_PASSWORD` and `APP_URL` in `.env`. Without them the mock gateway is used.
+2. Set `SSLCOMMERZ_STORE_ID`, `SSLCOMMERZ_STORE_PASSWORD` and `APP_URL` in `.env`. For bKash, also set the four `BKASH_*` values. Buyers see the methods that are configured; with none, buying is disabled.
 3. For live payments set `PAYMENT_MODE=live`, register your server's public IP with SSLCommerz for refunds, and set the IPN URL to `<API URL>/payments/sslcommerz/ipn`.
 
 Orders are confirmed only after the server checks the payment with SSLCommerz. Risky payments are held (audit action `PAYMENT_RISK_HOLD`) for an admin to cancel and refund. Run the worker so refunds get confirmed.

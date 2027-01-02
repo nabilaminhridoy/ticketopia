@@ -44,7 +44,7 @@ export default function PricingPage() {
 
       <Section title="Payment flows">
         <LI items={[
-          "E-tickets (online copy): buyer pays resale price + fee online through the configured gateway (sandbox/mock in this deployment; bKash and SSLCommerz adapters are credential-gated).",
+          "E-tickets (online copy): buyer pays resale price + fee online through bKash or SSLCommerz.",
           "Hardcopy tickets: buyer pays only the platform fee online; the ticket price is paid directly to the seller at handover or via courier COD. Ticketopia does not collect or hold the seller's ticket price for hardcopy sales.",
           "Courier fees are recorded separately from ticket prices in the financial ledger.",
         ]} />

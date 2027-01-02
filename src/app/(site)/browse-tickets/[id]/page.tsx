@@ -5,6 +5,7 @@ import { Badge, StatusBadge, Alert } from "@/components/ui/primitives";
 import { CATEGORY_ICONS } from "@/components/market/listing-card";
 import { getSessionUser } from "@/server/auth";
 import { computeFee } from "@/server/pricing";
+import { availableGateways } from "@/server/payments/gateways";
 import { BuyButton } from "@/components/market/buy-button";
 import { ShieldCheck, Info, ScanSearch, BadgeCheck, CalendarDays, Clock3, MapPin } from "lucide-react";
 import Link from "next/link";
@@ -170,7 +171,7 @@ export default async function TicketDetailPage({ params }: Props) {
                   This is your listing - manage it
                 </Link>
               ) : user ? (
-                <BuyButton listingId={listing.id} disabled={!user.emailVerifiedAt} disabledReason="Verify your email before purchasing." />
+                <BuyButton listingId={listing.id} methods={availableGateways()} disabled={!user.emailVerifiedAt} disabledReason="Verify your email before purchasing." />
               ) : (
                 <Link href={`/user/login?next=/browse-tickets/${listing.id}`} className="block rounded-xl bg-brand-600 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-brand-700">
                   Log in to buy

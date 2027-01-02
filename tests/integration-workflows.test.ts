@@ -143,7 +143,7 @@ describe("payment outcome → state machine + ledger", () => {
       data: {
         transactionId: txn.id,
         kind: "FULL_PAYMENT",
-        gateway: "MOCK",
+        gateway: "SSLCOMMERZ",
         amount: totals.total,
         currency: "BDT",
         status: "INITIATED",
@@ -199,7 +199,7 @@ describe("payment outcome → state machine + ledger", () => {
     createdTxnIds.push(txn.id);
     await prisma.fulfillmentRecord.create({ data: { transactionId: txn.id, method: "DIGITAL_DOWNLOAD", status: "PENDING" } });
     const payment = await prisma.payment.create({
-      data: { transactionId: txn.id, kind: "FULL_PAYMENT", gateway: "MOCK", amount: listing.resalePrice.plus(fee), status: "INITIATED", mode: "SANDBOX", idempotencyKey: `test-payf-${txn.id}` },
+      data: { transactionId: txn.id, kind: "FULL_PAYMENT", gateway: "SSLCOMMERZ", amount: listing.resalePrice.plus(fee), status: "INITIATED", mode: "SANDBOX", idempotencyKey: `test-payf-${txn.id}` },
     });
     await markPaymentOutcome({ paymentId: payment.id, status: "FAILED", gatewayRef: "TEST-GW-F", raw: { reason: "declined" } });
     const after = await prisma.transaction.findUnique({ where: { id: txn.id } });

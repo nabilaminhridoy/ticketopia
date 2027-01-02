@@ -46,7 +46,7 @@ export default async function AdminSettingsPage() {
           <p><strong>Email (SMTP):</strong> NOTIFY_EMAIL_MODE=smtp + SMTP_* variables.</p>
           <p><strong>SMS (BD gateway):</strong> NOTIFY_SMS_MODE=live + SMS_* variables.</p>
           <p><strong>Push (FCM):</strong> NOTIFY_PUSH_MODE=fcm + FCM_SERVER_KEY.</p>
-          <p><strong>Payments:</strong> PAYMENT_MODE=sandbox enables the mock checkout; PAYMENT_MODE=live disables it entirely.</p>
+          <p><strong>Payments:</strong> set bKash or SSLCommerz credentials; PAYMENT_MODE=sandbox uses their test servers and PAYMENT_MODE=live takes real money.</p>
           <p><strong>Background queue:</strong> the DB-backed job runner swaps to Redis/BullMQ in production by re-implementing enqueue/worker transport.</p>
         </div>
       </section>

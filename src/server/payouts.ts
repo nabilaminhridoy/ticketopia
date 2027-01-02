@@ -8,8 +8,7 @@ import { audit } from "@/server/audit";
 
 /**
  * Seller payout lifecycle. Payout depends on transaction completion + dispute rules.
- * Disbursement runs through a clearly labelled simulated payout provider; a real
- * bKash/bank payout integration requires its own provider agreement.
+ * An admin sends the money through bKash or the bank, then records it as paid.
  */
 
 export async function ensurePayoutRow(transactionId: string, sellerId: string, amount: Prisma.Decimal, method: string, payoutAccountId?: string) {
@@ -51,18 +50,15 @@ export async function processPayout(input: { payoutId: string; adminId: string; 
     case "PROCESS": {
       if (payout.status !== "ELIGIBLE") throw new BusinessError(`Cannot process payout in state ${payout.status}`);
       await prisma.sellerPayout.update({ where: { id: payout.id }, data: { status: "PROCESSING" } });
-      // Simulated payout provider - clearly labelled.
-      const ok = Math.abs(new Prisma.Decimal(payout.amount).toNumber()) > 0;
-      if (!ok) throw new BusinessError("Payout amount invalid");
       break;
     }
     case "MARK_PAID": {
       if (payout.status !== "PROCESSING") throw new BusinessError(`Cannot mark paid from state ${payout.status}`);
       await prisma.sellerPayout.update({ where: { id: payout.id }, data: { status: "PAID", processedAt: new Date() } });
       await prisma.ledgerEntry.create({
-        data: { transactionId: payout.transactionId, type: "SELLER_PAYOUT", account: "SELLER_PAID_DIRECT", debit: payout.amount, currency: "BDT", note: `Payout ${payout.code} disbursed via simulated ${payout.method}` },
+        data: { transactionId: payout.transactionId, type: "SELLER_PAYOUT", account: "SELLER_PAID_DIRECT", debit: payout.amount, currency: "BDT", note: `Payout ${payout.code} sent by ${payout.method}` },
       });
-      await notify({ userId: payout.sellerId, category: "PAYOUT", title: "Payout sent", body: `Payout ${payout.code} of ৳${new Prisma.Decimal(payout.amount).toString()} was disbursed (simulated ${payout.method}).` });
+      await notify({ userId: payout.sellerId, category: "PAYOUT", title: "Payout sent", body: `Payout ${payout.code} of ৳${new Prisma.Decimal(payout.amount).toString()} was sent by ${payout.method}.` });
       break;
     }
     case "FAIL": {

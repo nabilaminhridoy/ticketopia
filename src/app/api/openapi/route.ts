@@ -48,8 +48,6 @@ export async function GET() {
           tags: ["transactions"],
         },
       },
-      "/api/checkout/mock": { post: { summary: "Mock gateway checkout outcome (sandbox only; disabled when PAYMENT_MODE=live)", tags: ["payments"] } },
-      "/api/payments/webhook/{gateway}": { post: { summary: "Gateway webhook (HMAC signature verified, replay-safe)", tags: ["payments"] } },
       "/api/refunds": {
         get: { summary: "Own refund requests", tags: ["refunds"] },
         post: { summary: "Request refund (online copy only)", tags: ["refunds"] },
